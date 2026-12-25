@@ -30,6 +30,9 @@ struct SettingsView: View {
                             .font(.nova(12.5, .semibold)).foregroundStyle(Color.soft).fixedSize(horizontal: false, vertical: true)
                         NovaButton(title: busy ? "Siliniyor…" : "Tüm verilerimi sil", icon: "trash.fill", color: Color(hex: 0xff7a8a), height: 40) { asking = true }
                             .disabled(busy)
+                        Link(destination: URL(string: "https://erdncyz.github.io/nova-dash/privacy.html")!) {
+                            Label("Gizlilik politikası", systemImage: "hand.raised.fill").font(.nova(13, .black)).foregroundStyle(Color.cyan).frame(minHeight: 32.u)
+                        }
                     }
                     .padding(18.u).frame(maxWidth: .infinity, alignment: .leading).panel()
                 }

@@ -59,22 +59,23 @@ final class RacerNode: SCNNode {
     @available(*, unavailable) required init?(coder: NSCoder) { fatalError() }
 
     /// See-through shell that is brighter at its rim.
-    private static func shell(_ c: Int, alpha: Double, rim: Double) -> SCNMaterial {
+    static func shell(_ c: Int, alpha: Double, rim: Double) -> SCNMaterial {
         let m = SCNMaterial()
         m.lightingModel = .constant; m.diffuse.contents = UIColor(hex: c); m.writesToDepthBuffer = false; m.blendMode = .alpha
         m.shaderModifiers = [.fragment: """
         #pragma arguments
         float base;
         float rim;
+        float fade;
         #pragma transparent
         #pragma body
         float3 n = normalize(_surface.normal);
         float f = pow(1.0 - saturate(dot(n, normalize(_surface.view))), 2.2);
         float shine = pow(saturate(dot(n, normalize(float3(-0.45, 0.7, 0.6)))), 26.0);
-        float a = saturate(base + f * rim * 0.55 + shine * 0.7);
+        float a = saturate(base + f * rim * 0.55 + shine * 0.7) * fade;
         _output.color = float4(mix(_surface.diffuse.rgb, float3(1.0), saturate(f * 0.45 + shine)) * a, a);
         """]
-        m.setValue(NSNumber(value: Float(alpha)), forKey: "base"); m.setValue(NSNumber(value: Float(rim)), forKey: "rim")
+        m.setValue(NSNumber(value: Float(alpha)), forKey: "base"); m.setValue(NSNumber(value: Float(rim)), forKey: "rim"); m.setValue(NSNumber(value: Float(1)), forKey: "fade")
         return m
     }
     private static func trailSystem(_ c: Int, size: Double, life: Double) -> SCNParticleSystem {

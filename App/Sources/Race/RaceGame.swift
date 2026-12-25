@@ -18,7 +18,10 @@ struct RaceSetup: Identifiable {
         RaceSetup(level: -1, seats: [Seat(name: SaveStore.shared.displayName, char: SaveStore.shared.data.char)])
     }
     @MainActor static func bots(level: Int) -> RaceSetup {
-        let c = SaveStore.shared.data.char
+        var c = SaveStore.shared.data.char
+        #if DEBUG
+        c = DebugOptions.hero ?? c
+        #endif
         return RaceSetup(level: level, seats: [Seat(name: SaveStore.shared.displayName, char: c)]
             + Roster.rivals(level: level, excluding: [c], count: 5).map { Seat(name: Roster.at($0).name, char: $0) })
     }

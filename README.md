@@ -29,4 +29,4 @@ Bu dosyaları ya da dünyaları değiştirince modelleri, portreleri, bölüm g�
 Debug derlemesi başlatma parametreleri: `-screen race -level 4 -autopilot 1 -fps 1`
 (`screen`: race, tutorial, lobby, create, join, levels, chars, shop, settings)
 `-costumes 1` tüm kostümleri giydirir, `-item comet` (bomb, timefreeze, ice, shield) o gücü sürekli kullandırır.
-`-dry 1` yarış bitince ilerlemeyi kaydetmez ve skoru göndermez.
+`-hero 5` seçilen karakterle yarıştırır. `-dry 1` ilerlemeyi kaydetmez ve Firebase'e hiç bağlanmaz.

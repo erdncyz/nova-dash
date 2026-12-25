@@ -30,6 +30,9 @@ final class Cloud {
     var root: DatabaseReference { Database.database().reference() }
 
     func start() {
+        #if DEBUG
+        if DebugOptions.dry { return }
+        #endif
         root.child(".info/serverTimeOffset").observe(.value) { snap in
             MainActor.assumeIsolated { self.serverOffset = snap.value as? Double ?? 0 }
         }
@@ -41,6 +44,9 @@ final class Cloud {
 
     /// Signs in without asking for anything. The account lives in the keychain.
     func user() async throws -> String {
+        #if DEBUG
+        if DebugOptions.dry { throw Failure.offline }
+        #endif
         if let uid { return uid }
         if let signIn { return try await signIn.value }
         let t = Task { () throws -> String in

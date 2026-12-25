@@ -149,13 +149,18 @@ final class RaceScene: NSObject, RaceEffects {
 
     private func ring(_ x: Double, _ y: Double, radius: Double, color: Int, _ t: Double) {
         let R = radius / TILE, n = SCNNode(geometry: SCNTorus(ringRadius: 1, pipeRadius: 0.05)), m = SCNMaterial()
-        m.lightingModel = .constant; m.diffuse.contents = UIColor(hex: color); m.emission.contents = UIColor(hex: color); m.blendMode = .add; m.writesToDepthBuffer = false
+        m.lightingModel = .constant; m.diffuse.contents = UIColor(hex: color); m.blendMode = .add; m.writesToDepthBuffer = false
         n.geometry!.materials = [m]; n.simdPosition = scenePos(x, y, 0.3); n.simdEulerAngles.x = .pi / 2 - 0.25; n.scale = SCNVector3(0.05, 0.05, 0.05); n.castsShadow = false
-        let ball = SCNNode(geometry: SCNSphere(radius: 1)), b = m.copy() as! SCNMaterial; b.transparency = 0.16
+        let ball = SCNNode(geometry: SCNSphere(radius: 1)), b = RacerNode.shell(color, alpha: 0.08, rim: 1)
         ball.geometry!.materials = [b]; ball.castsShadow = false; n.addChildNode(ball)
         stage.scene.rootNode.addChildNode(n)
         let grow = SCNAction.scale(to: R, duration: t); grow.timingMode = .easeOut
-        n.runAction(.sequence([.group([grow, .sequence([.wait(duration: t * 0.35), .fadeOut(duration: t * 0.65)])]), .removeFromParentNode()]))
+        // additive and custom materials ignore node opacity, so they fade themselves
+        let fade = SCNAction.customAction(duration: t) { _, now in
+            let f = 1 - max(0, now / t - 0.35) / 0.65
+            m.diffuse.contents = UIColor(hex: mix(0, color, f)); b.setValue(NSNumber(value: Float(f)), forKey: "fade")
+        }
+        n.runAction(.sequence([.group([grow, fade]), .removeFromParentNode()]))
     }
 
     func show(_ e: RacerEvent, of r: Racer) {

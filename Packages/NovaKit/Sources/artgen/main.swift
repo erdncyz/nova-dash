@@ -10,6 +10,7 @@ import UniformTypeIdentifiers
 
 // Usage: artgen app <App/Resources> | icon <models> <out.png> | logo <out.png> | animals <folder> [index…]
 //        zoo <models> <out.png> [pose] [index…] | world <models> <out.png> <level> [seconds]
+//        cutout <models> <out.png> <index> <pose> <turn> [size]
 func write(_ image: CGImage, _ path: String) {
     let heic = path.hasSuffix(".heic")
     let d = CGImageDestinationCreateWithURL(URL(fileURLWithPath: path) as CFURL, (heic ? UTType.heic : .png).identifier as CFString, 1, nil)!
@@ -72,6 +73,11 @@ case "app":
     for f in ["Portraits", "Previews"] { try FileManager.default.createDirectory(at: res.appendingPathComponent(f), withIntermediateDirectories: true) }
     for c in Roster.all { for h in [false, true] { write(Studio.portrait(c, helmet: h, size: 640), res.path + "/Portraits/\(c.id)\(h ? "-h" : "").heic") } }
     for i in Levels.all.indices { write(raceShot(i, seconds: 5 + Double(i % 3) * 2, width: 750, height: 450), res.path + "/Previews/\(i).heic") }
+case "cutout":
+    // artgen cutout <models> <out.png> <index> <pose> <turn> [size]: one animal on a clear background
+    AnimalNode.folder = URL(fileURLWithPath: args[2])
+    let pose: Motion = switch args[5] { case "run": Motion(.run, speed: 1); case "air": Motion(.air, rise: 1); case "cheer": Motion(.cheer); default: Motion(.idle) }
+    write(Studio.portrait(Roster.all[Int(args[4])!], motion: pose, turn: Float(args[6])!, size: args.count > 7 ? Int(args[7])! : 1200, seconds: 1.12), args[3])
 case "logo": write(LogoArt.wordmark(), args[2])
 default: print("unknown command \(args[1])"); exit(1)
 }

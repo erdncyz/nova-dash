@@ -80,8 +80,10 @@ struct RootView: View {
 enum DebugOptions {
     private static let d = UserDefaults.standard
     static var autopilot: Bool { d.bool(forKey: "autopilot") }
-    /// Finish races without saving anything or posting a time.
+    /// Finish races without saving anything, and never connect to Firebase.
     static var dry: Bool { d.bool(forKey: "dry") }
+    /// Race as this character, owned or not.
+    static var hero: Int? { d.object(forKey: "hero") == nil ? nil : d.integer(forKey: "hero") }
     /// Wear every costume in races without buying it.
     static var costumes: Bool { d.bool(forKey: "costumes") }
     /// Keep handing the player this item and using it.
