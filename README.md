@@ -9,10 +9,6 @@ Yerel iPhone oyunu: SwiftUI menüler, SceneKit ile 3B yarış, Firebase ile çev
     xcodegen generate
     open NovaDash.xcodeproj
 
-Firebase ayar dosyası (`App/Resources/GoogleService-Info.plist`) depoda yoktur. Yeni bir kopyada, `xcodegen generate` öncesinde şununla indir:
-
-    firebase apps:sdkconfig IOS --out App/Resources/GoogleService-Info.plist
-
 ## Yapı
 
 - `Packages/NovaKit`: oyun kuralları (`NovaCore`), simge ve logo çizimleri (`NovaArt`), 3B hayvanlar ve dünyalar (`Nova3D`). Test: `cd Packages/NovaKit && swift test`

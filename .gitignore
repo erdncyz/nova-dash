@@ -6,4 +6,3 @@ xcuserdata/
 *.xcodeproj/
 .firebase/
 *.log
-GoogleService-Info.plist
