@@ -1,3 +1,4 @@
+import NovaCore
 import SwiftUI
 
 struct ShopView: View {
@@ -9,7 +10,7 @@ struct ShopView: View {
         ZStack {
             SpaceBackground(planet: .init(x: 0.05, y: 0.95), color: 0xffb347)
             VStack(spacing: 14.u) {
-                ScreenHeader(title: "DÜKKÂN", subtitle: "Yarışlarda kazandığın yıldız tozuyla kostüm aç", glow: .gold, back: { router.go(.menu) }) { DustBadge() }
+                ScreenHeader(title: L("DÜKKÂN", "SHOP"), subtitle: L("Yarışlarda kazandığın yıldız tozuyla kostüm aç", "Unlock costumes with the stardust you win in races"), glow: .gold, back: { router.go(.menu) }) { DustBadge() }
                 HStack(spacing: 18.u) { ForEach(Costume.all) { card($0) } }
                     .frame(maxHeight: .infinity)
             }
@@ -34,13 +35,13 @@ struct ShopView: View {
             Text(c.name).font(.nova(17, .black)).foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.7).padding(.top, 8.u)
             Text(c.desc).font(.nova(12.5, .semibold)).foregroundStyle(Color.soft).multilineTextAlignment(.center).frame(maxHeight: 34.u, alignment: .top)
             if owned {
-                NovaButton(title: on ? "Çıkar" : "Tak", color: on ? .rose : .cyan, height: 42, width: 180) { store.toggle(c) }
+                NovaButton(title: on ? L("Çıkar", "Take off") : L("Tak", "Wear"), color: on ? .rose : .cyan, height: 42, width: 180) { store.toggle(c) }
             } else {
                 NovaButton(title: "\(c.price)", icon: "sparkle", color: store.data.dust >= c.price ? .gold : Color(hex: 0x8a90b8), height: 42, width: 180) {
-                    if store.buy(c) { Sound.shared.play(.unlock); Haptics.success(); notice = "\(c.name) açıldı!" }
-                    else { Haptics.warning(); notice = "\(c.price - store.data.dust) yıldız tozu daha lazım" }
+                    if store.buy(c) { Sound.shared.play(.unlock); Haptics.success(); notice = L("\(c.name) açıldı!", "\(c.name) unlocked!") }
+                    else { Haptics.warning(); notice = L("\(c.price - store.data.dust) yıldız tozu daha lazım", "You need \(c.price - store.data.dust) more stardust") }
                 }
-                .accessibilityLabel("\(c.price) yıldız tozuna al")
+                .accessibilityLabel(L("\(c.price) yıldız tozuna al", "Buy for \(c.price) stardust"))
             }
         }
         .padding(14.u).frame(width: 216.u)

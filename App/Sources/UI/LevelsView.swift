@@ -19,14 +19,14 @@ struct LevelsView: View {
         ZStack {
             SpaceBackground(planet: .init(x: 0.94, y: 0.02), color: W.theme.planet)
             VStack(spacing: 8.u) {
-                ScreenHeader(title: "BÖLÜM SEÇ", subtitle: "İlk 3'e girersen sonraki bölüm açılır", back: { router.go(.menu) }) {
-                    ChipButton(title: "Arkadaşla", icon: "person.2.fill") { friends = true }
+                ScreenHeader(title: L("BÖLÜM SEÇ", "CHOOSE A LEVEL"), subtitle: L("İlk 3'e girersen sonraki bölüm açılır", "Finish in the top 3 to unlock the next level"), back: { router.go(.menu) }) {
+                    ChipButton(title: L("Arkadaşla", "With friends"), icon: "person.2.fill") { friends = true }
                     DustBadge()
                 }
                 tabs
                 Text("\(W.name): \(W.blurb)").font(.nova(12.5, .bold)).foregroundStyle(Color.soft).lineLimit(1).minimumScaleFactor(0.7)
                 HStack(spacing: 14.u) {
-                    ForEach(0..<Levels.perWorld, id: \.self) { k in LevelCard(level: world * Levels.perWorld + k, trophy: { top = $0 }, shut: { notice = "Önce \($0). bölümde ilk 3'e gir" }) }
+                    ForEach(0..<Levels.perWorld, id: \.self) { k in LevelCard(level: world * Levels.perWorld + k, trophy: { top = $0 }, shut: { notice = L("Önce \($0). bölümde ilk 3'e gir", "Finish in the top 3 on level \($0) first") }) }
                 }
                 .id(world).transition(.opacity)
                 .frame(maxHeight: .infinity)
@@ -69,7 +69,7 @@ struct LevelsView: View {
             .opacity(locked && !sel ? 0.6 : 1)
         }
         .buttonStyle(PressStyle())
-        .accessibilityLabel("\(w.name), \(locked ? "kilitli" : "\(done)/\(Levels.perWorld) tamamlandı")").accessibilityAddTraits(sel ? .isSelected : [])
+        .accessibilityLabel("\(w.name), \(locked ? L("kilitli", "locked") : L("\(done)/\(Levels.perWorld) tamamlandı", "\(done)/\(Levels.perWorld) completed"))").accessibilityAddTraits(sel ? .isSelected : [])
     }
 }
 
@@ -96,7 +96,7 @@ private struct LevelCard: View {
                 }
                 .frame(width: 236.u, height: 108.u).clipped()
                 .overlay(alignment: .topLeading) {
-                    Text("BÖLÜM \(level + 1)").font(.nova(11, .black)).foregroundStyle(.white)
+                    Text(L("BÖLÜM \(level + 1)", "LEVEL \(level + 1)")).font(.nova(11, .black)).foregroundStyle(.white)
                         .padding(.horizontal, 9.u).frame(height: 22.u).background(Color.ink.opacity(0.75), in: .capsule).padding(8.u)
                 }
                 .overlay {
@@ -105,7 +105,7 @@ private struct LevelCard: View {
                 Text(d.name).font(.nova(17, .black)).foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.7).padding(.top, 2.u)
                 Text(d.desc).font(.nova(11, .semibold)).foregroundStyle(Color(hex: 0xe6e9ff)).multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.8).frame(height: 28.u).padding(.horizontal, 12.u)
                 ZStack { if let map { Image(uiImage: map).resizable() } }.frame(width: 204.u, height: 24.u).padding(5.u).background(.black.opacity(0.28), in: .rect(cornerRadius: 8.u))
-                Text(best.map { "\(place ?? 6). sıra  •  \(raceTime($0))" } ?? "Henüz yarışılmadı").font(.nova(12)).foregroundStyle(best == nil ? Color.dim : .gold).padding(.top, 2.u)
+                Text(best.map { L("\(place ?? 6). sıra  •  \(raceTime($0))", "#\(place ?? 6)  •  \(raceTime($0))") } ?? L("Henüz yarışılmadı", "Not raced yet")).font(.nova(12)).foregroundStyle(best == nil ? Color.dim : .gold).padding(.top, 2.u)
                 Spacer(minLength: 0)
             }
             .frame(width: 236.u).frame(maxHeight: 242.u)
@@ -114,7 +114,7 @@ private struct LevelCard: View {
                 if locked {
                     VStack(spacing: 7.u) {
                         Image(systemName: "lock.fill").font(.nova(34))
-                        Text("Bölüm \(level)'de\nilk 3'e gir").font(.nova(15, .black)).multilineTextAlignment(.center)
+                        Text(L("Bölüm \(level)'de\nilk 3'e gir", "Finish in the top 3\non level \(level)")).font(.nova(15, .black)).multilineTextAlignment(.center)
                     }
                     .foregroundStyle(.white).frame(maxWidth: .infinity, maxHeight: .infinity).background(Color(hex: 0x05071a, 0.9))
                 }
@@ -123,7 +123,7 @@ private struct LevelCard: View {
             .overlay(RoundedRectangle(cornerRadius: 20.u, style: .continuous).strokeBorder(locked ? Color.line : Color(hex: d.theme.edge), lineWidth: 2.5.u))
         }
         .buttonStyle(PressStyle())
-        .accessibilityLabel(locked ? "Bölüm \(level + 1), kilitli" : "Bölüm \(level + 1), \(d.name)")
+        .accessibilityLabel(locked ? L("Bölüm \(level + 1), kilitli", "Level \(level + 1), locked") : L("Bölüm \(level + 1), \(d.name)", "Level \(level + 1), \(d.name)"))
         .overlay(alignment: .topTrailing) {
             HStack(spacing: 5.u) {
                 if let place, place <= 3 {
@@ -136,7 +136,7 @@ private struct LevelCard: View {
                         Image(systemName: "trophy.fill").font(.nova(14)).foregroundStyle(Color.gold).frame(width: 34.u, height: 34.u).background(Color.ink.opacity(0.85), in: .circle)
                             .frame(width: 44.u, height: 44.u).contentShape(Rectangle())
                     }
-                    .accessibilityLabel("Bölüm \(level + 1) en iyi süreler")
+                    .accessibilityLabel(L("Bölüm \(level + 1) en iyi süreler", "Level \(level + 1) best times"))
                 }
             }
             .padding(.top, 2.u).padding(.trailing, 4.u)
@@ -177,16 +177,16 @@ private struct LeaderboardView: View {
             VStack(spacing: 6.u) {
                 ZStack {
                     VStack(spacing: 0) {
-                        Label("EN İYİLER", systemImage: "trophy.fill").font(.nova(20, .black)).foregroundStyle(Color.gold)
-                        Text("Bölüm \(def.id + 1) • \(def.name)").font(.nova(12, .bold)).foregroundStyle(Color.soft)
+                        Label(L("EN İYİLER", "BEST TIMES"), systemImage: "trophy.fill").font(.nova(20, .black)).foregroundStyle(Color.gold)
+                        Text(L("Bölüm \(def.id + 1) • \(def.name)", "Level \(def.id + 1) • \(def.name)")).font(.nova(12, .bold)).foregroundStyle(Color.soft)
                     }
-                    HStack { Spacer(); ChipButton(icon: "xmark", label: "Kapat", action: close) }
+                    HStack { Spacer(); ChipButton(icon: "xmark", label: L("Kapat", "Close"), action: close) }
                 }
-                if offline { Text("Çevrimdışı: sadece kendi rekorun görünüyor").font(.nova(12, .bold)).foregroundStyle(Color.dim) }
+                if offline { Text(L("Çevrimdışı: sadece kendi rekorun görünüyor", "Offline: showing only your own record")).font(.nova(12, .bold)).foregroundStyle(Color.dim) }
                 Group {
                     if let rows, !rows.isEmpty {
                         ScrollView { VStack(spacing: 4.u) { ForEach(Array(rows.enumerated()), id: \.element.id) { row($0, $1) } } }.scrollBounceBehavior(.basedOnSize)
-                    } else if rows != nil { Text("Henüz kimse bitirmedi. İlk sen ol!").font(.nova(16)).foregroundStyle(.white) }
+                    } else if rows != nil { Text(L("Henüz kimse bitirmedi. İlk sen ol!", "Nobody has finished yet. Be the first!")).font(.nova(16)).foregroundStyle(.white) }
                     else { ProgressView().tint(.white).controlSize(.large) }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -228,19 +228,19 @@ private struct FriendsView: View {
         Dialog(border: .amber, close: close) {
             VStack(spacing: 14.u) {
                 ZStack {
-                    Text("ARKADAŞLA YARIŞ").font(.nova(20, .black)).foregroundStyle(Color.amber)
-                    HStack { Spacer(); ChipButton(icon: "xmark", label: "Kapat", action: close) }
+                    Text(L("ARKADAŞLA YARIŞ", "RACE WITH FRIENDS")).font(.nova(20, .black)).foregroundStyle(Color.amber)
+                    HStack { Spacer(); ChipButton(icon: "xmark", label: L("Kapat", "Close"), action: close) }
                 }
                 HStack(spacing: 16.u) {
                     VStack(spacing: 10.u) {
-                        Text("Oda kur, çıkan kodu arkadaşlarına gönder.").font(.nova(13, .bold)).foregroundStyle(Color.soft).multilineTextAlignment(.center).frame(height: 40.u)
+                        Text(L("Oda kur, çıkan kodu arkadaşlarına gönder.", "Create a room and send the code to your friends.")).font(.nova(13, .bold)).foregroundStyle(Color.soft).multilineTextAlignment(.center).frame(height: 40.u)
                         Color.clear.frame(height: 44.u).overlay { Image(systemName: "person.3.fill").font(.nova(26)).foregroundStyle(Color.amber) }
-                        NovaButton(title: "Oda kur", color: .amber, height: 44, width: 180) { router.go(.lobby(level: level, mode: .create)) }
+                        NovaButton(title: L("Oda kur", "Create room"), color: .amber, height: 44, width: 180) { router.go(.lobby(level: level, mode: .create)) }
                     }
                     Rectangle().fill(Color.line).frame(width: 1.5.u, height: 140.u)
                     VStack(spacing: 10.u) {
-                        Text("Arkadaşının verdiği 5 haneli kodu yaz.").font(.nova(13, .bold)).foregroundStyle(Color.soft).multilineTextAlignment(.center).frame(height: 40.u)
-                        TextField("", text: $code, prompt: Text("KOD").foregroundStyle(.white.opacity(0.35)))
+                        Text(L("Arkadaşının verdiği 5 haneli kodu yaz.", "Enter the 5-character code your friend gave you.")).font(.nova(13, .bold)).foregroundStyle(Color.soft).multilineTextAlignment(.center).frame(height: 40.u)
+                        TextField("", text: $code, prompt: Text(L("KOD", "CODE")).foregroundStyle(.white.opacity(0.35)))
                             .focused($typing).textInputAutocapitalization(.characters).autocorrectionDisabled().keyboardType(.asciiCapable).submitLabel(.join)
                             .font(.nova(22, .black)).kerning(5).foregroundStyle(.white).multilineTextAlignment(.center)
                             .frame(width: 180.u, height: 44.u).background(Color.ink, in: .capsule).overlay(Capsule().strokeBorder(Color.amber, lineWidth: 2.u))
@@ -248,8 +248,8 @@ private struct FriendsView: View {
                                 let n = String(c.uppercased(with: Locale(identifier: "en_US")).filter { $0.isASCII && ($0.isLetter || $0.isNumber) }.prefix(5))
                                 if n != c { code = n }
                             }
-                            .onSubmit(join).accessibilityLabel("Oda kodu")
-                        NovaButton(title: "Katıl", height: 44, width: 180, action: join).disabled(code.count != 5)
+                            .onSubmit(join).accessibilityLabel(L("Oda kodu", "Room code"))
+                        NovaButton(title: L("Katıl", "Join"), height: 44, width: 180, action: join).disabled(code.count != 5)
                     }
                 }
             }

@@ -26,9 +26,9 @@ struct Costume: Identifiable {
     var id: String, name: String, desc: String, price: Int
 
     static let all = [
-        Costume(id: "helmet", name: "Altın Kask", desc: "Parlayan altın bir kask", price: 100),
-        Costume(id: "trail", name: "Gökkuşağı Roket İzi", desc: "Koşarken gökkuşağı iz bırakır", price: 150),
-        Costume(id: "neon", name: "Neon Renk Paketi", desc: "Karakterin neon ışıkla parlar", price: 200),
+        Costume(id: "helmet", name: L("Altın Kask", "Golden Helmet"), desc: L("Parlayan altın bir kask", "A shiny golden helmet"), price: 100),
+        Costume(id: "trail", name: L("Gökkuşağı Roket İzi", "Rainbow Rocket Trail"), desc: L("Koşarken gökkuşağı iz bırakır", "Leaves a rainbow behind as you run"), price: 150),
+        Costume(id: "neon", name: L("Neon Renk Paketi", "Neon Color Pack"), desc: L("Karakterin neon ışıkla parlar", "Your character glows with neon light"), price: 200),
     ]
 }
 
@@ -54,9 +54,9 @@ final class SaveStore {
 
     /// Nothing worth keeping yet, so a cloud save may replace it.
     var isFresh: Bool { data.races == 0 && !data.tutorialDone && data.dust == 0 }
-    var displayName: String { data.name.isEmpty ? "Sen" : data.name }
-    /// What other players see: "Sen" would mean themselves to them.
-    var publicName: String { data.name.isEmpty ? "Oyuncu" : data.name }
+    var displayName: String { data.name.isEmpty ? L("Sen", "You") : data.name }
+    /// What other players see: L("Sen", "You") would mean themselves to them.
+    var publicName: String { data.name.isEmpty ? L("Oyuncu", "Player") : data.name }
 
     // MARK: Characters
 

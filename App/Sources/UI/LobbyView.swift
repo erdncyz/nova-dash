@@ -23,7 +23,7 @@ struct LobbyView: View {
         ZStack {
             SpaceBackground(planet: .init(x: 0.95, y: 1), color: def.theme.planet)
             VStack(spacing: 10.u) {
-                ScreenHeader(title: friend ? "ARKADAŞ ODASI" : "ÇEVRİMİÇİ YARIŞ", subtitle: "Bölüm \(match.level + 1) • \(def.name)", backTitle: "Vazgeç", back: quit) {
+                ScreenHeader(title: friend ? L("ARKADAŞ ODASI", "FRIENDS' ROOM") : L("ÇEVRİMİÇİ YARIŞ", "ONLINE RACE"), subtitle: L("Bölüm \(match.level + 1) • \(def.name)", "Level \(match.level + 1) • \(def.name)"), backTitle: L("Vazgeç", "Cancel"), back: quit) {
                     if match.isHost, match.phase == .waiting { levelPicker }
                 }
                 Text(status).font(.nova(15, .black)).foregroundStyle(failure == nil ? Color.cyan : Color(hex: 0xff9fb5)).contentTransition(.opacity)
@@ -43,39 +43,39 @@ struct LobbyView: View {
 
     private var status: String {
         switch match.phase {
-        case .connecting: friend ? "Odaya bağlanılıyor…" : "Rakip aranıyor…"
+        case .connecting: friend ? L("Odaya bağlanılıyor…", "Joining the room…") : L("Rakip aranıyor…", "Looking for rivals…")
         case .waiting:
-            if !friend { match.humans > 0 ? "\(match.humans) rakip bulundu!" : "Rakip aranıyor…" }
-            else if match.isHost { match.humans > 0 ? "\(match.humans) arkadaşın geldi. Hazır olunca başlat!" : "Arkadaşların bekleniyor…" }
-            else { "Odaya girdin, başlamasını bekle" }
-        case .starting: match.humans == 0 ? "Yarış başlıyor!" : "\(match.humans) oyuncu var, yarış başlıyor!"
-        case .offline: "Şu an çevrimiçi rakip yok, botlarla yarışıyorsun"
+            if !friend { match.humans > 0 ? L("\(match.humans) rakip bulundu!", "Rivals found: \(match.humans)") : L("Rakip aranıyor…", "Looking for rivals…") }
+            else if match.isHost { match.humans > 0 ? L("\(match.humans) arkadaşın geldi. Hazır olunca başlat!", "Friends here: \(match.humans). Start when you're ready!") : L("Arkadaşların bekleniyor…", "Waiting for your friends…") }
+            else { L("Odaya girdin, başlamasını bekle", "You're in! Wait for the race to start") }
+        case .starting: match.humans == 0 ? L("Yarış başlıyor!", "The race is starting!") : L("\(match.humans) oyuncu var, yarış başlıyor!", "Rivals joined: \(match.humans). Starting!")
+        case .offline: L("Şu an çevrimiçi rakip yok, botlarla yarışıyorsun", "No one is online right now, so you're racing bots")
         case .failed(let t): t
         }
     }
 
     @ViewBuilder private var footer: some View {
-        if failure != nil { NovaButton(title: "Bölümlere dön", height: 48, width: 220, action: quit) }
+        if failure != nil { NovaButton(title: L("Bölümlere dön", "Back to levels"), height: 48, width: 220, action: quit) }
         else if friend, let code = match.code, match.phase == .waiting {
             HStack(spacing: 14.u) {
                 VStack(spacing: 0) {
-                    Text("ODA KODU").font(.nova(10, .black)).foregroundStyle(Color.dim)
+                    Text(L("ODA KODU", "ROOM CODE")).font(.nova(10, .black)).foregroundStyle(Color.dim)
                     Text(code).font(.nova(30, .black)).kerning(5).foregroundStyle(Color.gold).textSelection(.enabled)
                 }
-                .accessibilityElement(children: .ignore).accessibilityLabel("Oda kodu \(code.map(String.init).joined(separator: " "))")
-                ShareLink(item: "Nova Dash'te yarışalım! Oda kodum: \(code)") {
-                    HStack(spacing: 6.u) { Image(systemName: "square.and.arrow.up"); Text("Kodu gönder") }.font(.nova(16, .black))
+                .accessibilityElement(children: .ignore).accessibilityLabel(L("Oda kodu", "Room code") + " " + code.map(String.init).joined(separator: " "))
+                ShareLink(item: L("Nova Dash'te yarışalım! Oda kodum: \(code)", "Race me in Nova Dash! My room code: \(code)")) {
+                    HStack(spacing: 6.u) { Image(systemName: "square.and.arrow.up"); Text(L("Kodu gönder", "Send code")) }.font(.nova(16, .black))
                 }
                 .buttonStyle(NovaButtonStyle(color: .amber, height: 46))
-                if match.isHost { NovaButton(title: "Yarışı başlat", icon: "flag.checkered", height: 46) { match.startNow() }.disabled(match.humans == 0) }
+                if match.isHost { NovaButton(title: L("Yarışı başlat", "Start race"), icon: "flag.checkered", height: 46) { match.startNow() }.disabled(match.humans == 0) }
             }
         } else if let left, left > 0 { Text("\(left)").font(.nova(42, .black)).foregroundStyle(.white).contentTransition(.numericText(countsDown: true)).monospacedDigit() }
     }
 
     private var levelPicker: some View {
         HStack(spacing: 4.u) {
-            ChipButton(icon: "minus", label: "Önceki bölüm") { match.setLevel(max(0, match.level - 1)) }
-            ChipButton(icon: "plus", label: "Sonraki bölüm") { match.setLevel(min(store.data.unlocked, Levels.all.count - 1, match.level + 1)) }
+            ChipButton(icon: "minus", label: L("Önceki bölüm", "Previous level")) { match.setLevel(max(0, match.level - 1)) }
+            ChipButton(icon: "plus", label: L("Sonraki bölüm", "Next level")) { match.setLevel(min(store.data.unlocked, Levels.all.count - 1, match.level + 1)) }
         }
     }
 
@@ -85,7 +85,7 @@ struct LobbyView: View {
             if let s = seat {
                 let c = Roster.at(s.char), col = s.kind == .me ? Color.cyan : s.kind == .online ? .leaf : .dim
                 VStack(spacing: 3.u) {
-                    Text(s.kind == .me ? "SEN" : s.kind == .online ? "ÇEVRİMİÇİ" : "BOT").font(.nova(10.5, .black)).kerning(1).foregroundStyle(col)
+                    Text(s.kind == .me ? L("SEN", "YOU") : s.kind == .online ? L("ÇEVRİMİÇİ", "ONLINE") : "BOT").font(.nova(10.5, .black)).kerning(1).foregroundStyle(col)
                     CharacterView(char: s.char, height: 112, helmet: s.kind == .me && store.data.equipped.contains("helmet"), alive: s.kind == .me).frame(height: 104.u, alignment: .bottom)
                     Text(s.name).font(.nova(14, .black)).foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.6).padding(.top, 5.u)
                     Text(c.skill.name).font(.nova(10.5, .heavy)).foregroundStyle(Color.amber).lineLimit(2).multilineTextAlignment(.center).minimumScaleFactor(0.8).frame(height: 28.u, alignment: .top)
@@ -142,6 +142,6 @@ private struct WaitingDots: View {
                 Circle().fill(Color.line).frame(width: 9.u).opacity(on ? 1 : 0.3).animation(.easeInOut(duration: 0.5).repeatForever().delay(Double(i) * 0.15), value: on)
             }
         }
-        .onAppear { on = true }.accessibilityLabel("Boş yer")
+        .onAppear { on = true }.accessibilityLabel(L("Boş yer", "Empty seat"))
     }
 }

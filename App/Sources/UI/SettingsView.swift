@@ -1,3 +1,4 @@
+import NovaCore
 import SwiftUI
 
 struct SettingsView: View {
@@ -12,26 +13,26 @@ struct SettingsView: View {
         ZStack {
             SpaceBackground()
             VStack(spacing: 14.u) {
-                ScreenHeader(title: "AYARLAR", back: { router.go(.menu) }) { EmptyView() }
+                ScreenHeader(title: L("AYARLAR", "SETTINGS"), back: { router.go(.menu) }) { EmptyView() }
                 HStack(alignment: .top, spacing: 16.u) {
                     VStack(spacing: 0) {
-                        toggle("Ses efektleri", "speaker.wave.2.fill", $store.data.sound)
+                        toggle(L("Ses efektleri", "Sound effects"), "speaker.wave.2.fill", $store.data.sound)
                         Divider().overlay(Color.line)
-                        toggle("Müzik", "music.note", $store.data.music)
+                        toggle(L("Müzik", "Music"), "music.note", $store.data.music)
                         Divider().overlay(Color.line)
-                        toggle("Titreşim", "iphone.radiowaves.left.and.right", $store.data.haptics)
+                        toggle(L("Titreşim", "Vibration"), "iphone.radiowaves.left.and.right", $store.data.haptics)
                     }
                     .padding(.horizontal, 18.u).padding(.vertical, 6.u).panel()
 
                     VStack(alignment: .leading, spacing: 10.u) {
-                        Label(cloud.connected ? "Buluta bağlı" : "Çevrimdışı", systemImage: cloud.connected ? "checkmark.icloud.fill" : "icloud.slash.fill")
+                        Label(cloud.connected ? L("Buluta bağlı", "Connected to the cloud") : L("Çevrimdışı", "Offline"), systemImage: cloud.connected ? "checkmark.icloud.fill" : "icloud.slash.fill")
                             .font(.nova(16, .black)).foregroundStyle(cloud.connected ? Color.leaf : .dim)
-                        Text("İlerlemen bu cihazda ve anonim bir hesapla bulutta saklanır. Adın ve en iyi süren sıralamada diğer oyunculara görünür.")
+                        Text(L("İlerlemen bu cihazda ve anonim bir hesapla bulutta saklanır. Adın ve en iyi süren sıralamada diğer oyunculara görünür.", "Your progress is kept on this device and in the cloud with an anonymous account. Other players can see your name and best times on the leaderboard."))
                             .font(.nova(12.5, .semibold)).foregroundStyle(Color.soft).fixedSize(horizontal: false, vertical: true)
-                        NovaButton(title: busy ? "Siliniyor…" : "Tüm verilerimi sil", icon: "trash.fill", color: Color(hex: 0xff7a8a), height: 40) { asking = true }
+                        NovaButton(title: busy ? L("Siliniyor…", "Deleting…") : L("Tüm verilerimi sil", "Delete all my data"), icon: "trash.fill", color: Color(hex: 0xff7a8a), height: 40) { asking = true }
                             .disabled(busy)
-                        Link(destination: URL(string: "https://erdncyz.github.io/nova-dash/privacy.html")!) {
-                            Label("Gizlilik politikası", systemImage: "hand.raised.fill").font(.nova(13, .black)).foregroundStyle(Color.cyan).frame(minHeight: 32.u)
+                        Link(destination: URL(string: "https://erdncyz.github.io/nova-dash/" + L("privacy.html", "privacy-en.html"))!) {
+                            Label(L("Gizlilik politikası", "Privacy policy"), systemImage: "hand.raised.fill").font(.nova(13, .black)).foregroundStyle(Color.cyan).frame(minHeight: 32.u)
                         }
                     }
                     .padding(18.u).frame(maxWidth: .infinity, alignment: .leading).panel()
@@ -42,10 +43,10 @@ struct SettingsView: View {
         }
         .notice($notice)
         .onChange(of: store.data.music) { Sound.shared.refreshMusic() }
-        .alert("Tüm verilerin silinsin mi?", isPresented: $asking) {
-            Button("Vazgeç", role: .cancel) {}
-            Button("Sil", role: .destructive, action: erase)
-        } message: { Text("Karakterlerin, yıldız tozun, rekorların ve sıralamadaki sürelerin kalıcı olarak silinir. Geri alınamaz.") }
+        .alert(L("Tüm verilerin silinsin mi?", "Delete all your data?"), isPresented: $asking) {
+            Button(L("Vazgeç", "Cancel"), role: .cancel) {}
+            Button(L("Sil", "Delete"), role: .destructive, action: erase)
+        } message: { Text(L("Karakterlerin, yıldız tozun, rekorların ve sıralamadaki sürelerin kalıcı olarak silinir. Geri alınamaz.", "Your characters, stardust, records and leaderboard times will be permanently deleted. This can't be undone.")) }
     }
 
     private func toggle(_ t: String, _ icon: String, _ on: Binding<Bool>) -> some View {
@@ -62,7 +63,7 @@ struct SettingsView: View {
                 try await Cloud.shared.deleteEverything()
                 store.reset()
                 router.go(.menu)
-            } catch { notice = "Silinemedi. İnternetini kontrol edip tekrar dene." }
+            } catch { notice = L("Silinemedi. İnternetini kontrol edip tekrar dene.", "Couldn't delete your data. Check your connection and try again.") }
             busy = false
         }
     }

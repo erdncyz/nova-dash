@@ -118,7 +118,7 @@ struct DustBadge: View {
         .background(Color.ink.opacity(0.65), in: .capsule)
         .overlay(Capsule().strokeBorder(Color.gold.opacity(0.35)))
         .animation(.snappy, value: dust)
-        .accessibilityElement(children: .ignore).accessibilityLabel("\(dust) yıldız tozu")
+        .accessibilityElement(children: .ignore).accessibilityLabel(L("\(dust) yıldız tozu", "\(dust) stardust"))
     }
 }
 
@@ -135,7 +135,7 @@ struct ScreenHeader<Trailing: View>: View {
     var title: String
     var subtitle: String?
     var glow = Color.cyan
-    var backTitle = "Geri"
+    var backTitle = L("Geri", "Back")
     var back: () -> Void
     @ViewBuilder var trailing: Trailing
 

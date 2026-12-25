@@ -12,7 +12,7 @@ struct CharactersView: View {
         ZStack {
             SpaceBackground(planet: .init(x: 0.95, y: 0.1), color: family.color)
             VStack(spacing: 10.u) {
-                ScreenHeader(title: "KARAKTERLER", subtitle: "Her karakterin yarışta 1 kez kullandığı özel bir yeteneği var", glow: .amber, back: { router.go(.menu) }) { DustBadge() }
+                ScreenHeader(title: L("KARAKTERLER", "CHARACTERS"), subtitle: L("Her karakterin yarışta 1 kez kullandığı özel bir yeteneği var", "Each character has a special power to use once per race"), glow: .amber, back: { router.go(.menu) }) { DustBadge() }
                 HStack(spacing: 8.u) { ForEach(Family.allCases) { tab($0) } }
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 12.u) {
@@ -69,17 +69,17 @@ struct CharactersView: View {
     @ViewBuilder
     private func action(_ i: Int, _ c: CharDef, owned: Bool, sel: Bool, open: Bool) -> some View {
         if owned {
-            NovaButton(title: sel ? "Seçili" : "Seç", icon: sel ? "checkmark" : nil, color: sel ? .leaf : .cyan, height: 38, width: 156) { store.data.char = i }
+            NovaButton(title: sel ? L("Seçili", "Selected") : L("Seç", "Select"), icon: sel ? "checkmark" : nil, color: sel ? .leaf : .cyan, height: 38, width: 156) { store.data.char = i }
         } else if !open {
-            NovaButton(title: "\(c.family.unlockAt). bölüm", icon: "lock.fill", color: Color(hex: 0x8a90b8), height: 38, width: 156) {
-                notice = "\(c.family.name) \(c.family.unlockAt). bölümü geçince açılır"
+            NovaButton(title: L("\(c.family.unlockAt). bölüm", "Level \(c.family.unlockAt)"), icon: "lock.fill", color: Color(hex: 0x8a90b8), height: 38, width: 156) {
+                notice = L("\(c.family.name) \(c.family.unlockAt). bölümü geçince açılır", "\(c.family.name) unlock after you pass level \(c.family.unlockAt)")
             }
         } else {
             NovaButton(title: "\(c.price)", icon: "sparkle", color: store.data.dust >= c.price ? .gold : Color(hex: 0x8a90b8), height: 38, width: 156) {
-                if store.buy(char: i) { Sound.shared.play(.unlock); Haptics.success(); notice = "\(c.name) senin!" }
-                else { Haptics.warning(); notice = "\(c.price - store.data.dust) yıldız tozu daha lazım" }
+                if store.buy(char: i) { Sound.shared.play(.unlock); Haptics.success(); notice = L("\(c.name) senin!", "\(c.name) is yours!") }
+                else { Haptics.warning(); notice = L("\(c.price - store.data.dust) yıldız tozu daha lazım", "You need \(c.price - store.data.dust) more stardust") }
             }
-            .accessibilityLabel("\(c.price) yıldız tozuna al")
+            .accessibilityLabel(L("\(c.price) yıldız tozuna al", "Buy for \(c.price) stardust"))
         }
     }
 }

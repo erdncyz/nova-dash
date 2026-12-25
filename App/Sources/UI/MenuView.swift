@@ -24,13 +24,13 @@ struct MenuView: View {
 
             VStack {
                 HStack(spacing: 8.u) {
-                    ChipButton(icon: "gearshape.fill", label: "Ayarlar") { save(); router.go(.settings) }
-                    ChipButton(title: "Nasıl oynanır", icon: "questionmark.circle.fill") { play(tutorial: true) }
+                    ChipButton(icon: "gearshape.fill", label: L("Ayarlar", "Settings")) { save(); router.go(.settings) }
+                    ChipButton(title: L("Nasıl oynanır", "How to play"), icon: "questionmark.circle.fill") { play(tutorial: true) }
                     Spacer()
                     if store.data.wins > 0 {
                         Label("\(store.data.wins)", systemImage: "trophy.fill").font(.nova(15, .black)).foregroundStyle(Color.amber)
                             .padding(.horizontal, 14.u).frame(height: 42.u).background(Color.ink.opacity(0.65), in: .capsule)
-                            .accessibilityLabel("\(store.data.wins) galibiyet")
+                            .accessibilityLabel(L("\(store.data.wins) galibiyet", "\(store.data.wins) wins"))
                     }
                     DustBadge()
                 }
@@ -63,7 +63,7 @@ struct MenuView: View {
             }
         }
         .buttonStyle(PressStyle())
-        .accessibilityLabel("\(char.name), \(char.skill.name). Karakter seç")
+        .accessibilityLabel(L("\(char.name), \(char.skill.name). Karakter seç", "\(char.name), \(char.skill.name). Choose a character"))
     }
 
     private var controls: some View {
@@ -71,9 +71,9 @@ struct MenuView: View {
             Image(uiImage: ArtCache.logo).resizable().scaledToFit().frame(width: 372.u)
                 .offset(y: float ? 3.u : -3.u)
                 .accessibilityLabel("Nova Dash")
-            Text("GALAKSİ GRAND PRIX  •  10 DÜNYA, 30 BÖLÜM").font(.nova(11.5, .heavy)).kerning(1.2).foregroundStyle(Color(hex: 0xffd38a)).padding(.top, -8.u)
+            Text(L("GALAKSİ GRAND PRIX  •  10 DÜNYA, 30 BÖLÜM", "GALAXY GRAND PRIX  •  10 WORLDS, 30 LEVELS")).font(.nova(11.5, .heavy)).kerning(1.2).foregroundStyle(Color(hex: 0xffd38a)).padding(.top, -8.u)
 
-            TextField("", text: $name, prompt: Text("Adını yaz").foregroundStyle(.white.opacity(0.4)))
+            TextField("", text: $name, prompt: Text(L("Adını yaz", "Enter your name")).foregroundStyle(.white.opacity(0.4)))
                 .focused($typing).submitLabel(.done).autocorrectionDisabled().textInputAutocapitalization(.words)
                 .font(.nova(18)).foregroundStyle(.white).multilineTextAlignment(.center)
                 .frame(width: 300.u, height: 44.u)
@@ -82,12 +82,12 @@ struct MenuView: View {
                 .modifier(Shake(times: nudge))
                 .onChange(of: name) { _, n in let c = SaveStore.clean(n); if c != n { name = c } }
                 .onChange(of: typing) { _, on in if !on { save() } }
-                .accessibilityLabel("Kullanıcı adın")
+                .accessibilityLabel(L("Kullanıcı adın", "Your player name"))
 
-            NovaButton(title: "OYNA", icon: "play.fill", height: 58, width: 300) { play(tutorial: !store.data.tutorialDone) }
+            NovaButton(title: L("OYNA", "PLAY"), icon: "play.fill", height: 58, width: 300) { play(tutorial: !store.data.tutorialDone) }
             HStack(spacing: 10.u) {
-                NovaButton(title: "Karakterler", icon: "pawprint.fill", color: .amber, height: 42, width: 145) { save(); router.go(.chars) }
-                NovaButton(title: "Dükkân", icon: "bag.fill", color: .rose, height: 42, width: 145) { save(); router.go(.shop) }
+                NovaButton(title: L("Karakterler", "Characters"), icon: "pawprint.fill", color: .amber, height: 42, width: 145) { save(); router.go(.chars) }
+                NovaButton(title: L("Dükkân", "Shop"), icon: "bag.fill", color: .rose, height: 42, width: 145) { save(); router.go(.shop) }
             }
         }
     }
@@ -101,7 +101,7 @@ struct MenuView: View {
         let n = name.trimmingCharacters(in: .whitespaces)
         guard !n.isEmpty, SaveStore.isAllowed(n) else {
             withAnimation(.linear(duration: 0.35)) { nudge += 1 }
-            Haptics.warning(); notice = n.isEmpty ? "Önce adını yaz" : "Bu ad kullanılamaz"; typing = true
+            Haptics.warning(); notice = n.isEmpty ? L("Önce adını yaz", "Enter your name first") : L("Bu ad kullanılamaz", "You can't use this name"); typing = true
             return
         }
         save(); typing = false

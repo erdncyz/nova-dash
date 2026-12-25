@@ -30,24 +30,24 @@ final class TutorialGuide {
         func col(_ c: Double) -> Bool { p.x > c * TILE }
         let bottom = { p.y > 15 * TILE }, top = { p.y < 8 * TILE }
         steps = [
-            Step(text: "Karakterin kendisi koşar. Sen yalnızca doğru anda dokun.",
+            Step(text: L("Karakterin kendisi koşar. Sen yalnızca doğru anda dokun.", "Your character runs on its own. Just tap at the right moment."),
                  at: { [unowned self] in started }, done: { [unowned self] in col(14) || t > 4 }),
-            Step(text: "Ekrana dokun ve çukurun üstünden zıpla!", wait: .tap,
+            Step(text: L("Ekrana dokun ve çukurun üstünden zıpla!", "Tap the screen to jump over the gap!"), wait: .tap,
                  at: { bottom() && p.grounded && col(15.4) }, done: { p.grounded && col(19.5) }),
-            Step(text: "Basamağa da zıpla. Dokun!", wait: .tap,
+            Step(text: L("Basamağa da zıpla. Dokun!", "Now jump onto the step. Tap!"), wait: .tap,
                  at: { bottom() && p.grounded && col(21.3) }, done: { col(25.5) }),
-            Step(text: "Geri dönebilirsin: önce sol alttaki ◀ okuna, sonra ▶ okuna bas.", control: .turn, slow: true,
+            Step(text: L("Geri dönebilirsin: önce sol alttaki ◀ okuna, sonra ▶ okuna bas.", "You can turn around: press ◀ at the bottom left, then ▶."), control: .turn, slow: true,
                  at: { bottom() && p.grounded && col(27) }, done: { [unowned self] in wentLeft && wentRight }),
-            Step(text: "Mor bölgede yerçekimi düşük: uzun zıplarsın. Havada basılı tutarsan süzülürsün. Dokun!", wait: .tap,
+            Step(text: L("Mor bölgede yerçekimi düşük: uzun zıplarsın. Havada basılı tutarsan süzülürsün. Dokun!", "Gravity is low in the purple zone, so you jump far. Hold in mid-air to glide. Tap!"), wait: .tap,
                  at: { bottom() && p.grounded && col(36.5) }, done: { p.grounded && col(46) }),
-            Step(text: "Bir Kuyruklu Yıldız kazandın! Sağ alttaki butona basıp gücü kullan.", wait: .use, control: .item,
+            Step(text: L("Bir Kuyruklu Yıldız kazandın! Sağ alttaki butona basıp gücü kullan.", "You got a Comet! Press the button at the bottom right to use it."), wait: .use, control: .item,
                  enter: { p.item = .comet },
                  at: { bottom() && col(46.5) && !col(53) }, done: { [unowned self] in p.item != .comet && p.comet <= 0 && t > 0.5 }),
-            Step(text: "Duvara değdiğin anda dokun ve karşı duvara sek. Böylece bacadan tırman!",
+            Step(text: L("Duvara değdiğin anda dokun ve karşı duvara sek. Böylece bacadan tırman!", "Tap as you touch a wall to bounce to the other side. That's how you climb!"),
                  at: { bottom() && col(54) }, done: { top() && p.grounded }),
-            Step(text: "Plazmaya düşersen son kontrol noktasından devam edersin. Çukurda zıpla!",
+            Step(text: L("Plazmaya düşersen son kontrol noktasından devam edersin. Çukurda zıpla!", "If you fall into the plasma, you restart from the last checkpoint. Jump the gap!"),
                  at: { top() && !col(47) }, done: { top() && !col(38) }),
-            Step(text: "Harika! Şimdi soldan aşağı düş ve başlangıç çizgisini geç.",
+            Step(text: L("Harika! Şimdi soldan aşağı düş ve başlangıç çizgisini geç.", "Great! Now drop down on the left and cross the start line."),
                  at: { top() && !col(30) }, done: { p.finished }),
         ]
     }

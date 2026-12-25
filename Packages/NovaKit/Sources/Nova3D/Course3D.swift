@@ -137,7 +137,7 @@ public final class CourseNode: SCNNode {
         for z in L.lowG {
             _ = panel(z, z: -2.0, Materials.flat(th.zone, 0.07, add: true))
             for x in [z.x, z.x + z.w] { let n = panel(TRect(x - 0.03, z.y, 0.06, z.h), z: 0, Materials.flat(th.zone, 0.8, add: true)); n.simdPosition.z = -0.6 }
-            label("DÜŞÜK YERÇEKİMİ", z.x + z.w / 2, z.y + 1, size: 0.42, color: mix3(th.zone, 0xffffff, 0.55))
+            label(NovaCore.L("DÜŞÜK YERÇEKİMİ", "LOW GRAVITY"), z.x + z.w / 2, z.y + 1, size: 0.42, color: mix3(th.zone, 0xffffff, 0.55))
             let p = CourseProps.rising(th.zone, rate: min(26, z.w * 1.1), size: 0.09, speed: 0.7, life: 4, add: true)
             emit(p, box: V3(Float(z.w), Float(z.h), 2), at: V3(Float(z.x + z.w / 2), -Float(z.y + z.h / 2), -0.6))
         }
@@ -176,7 +176,7 @@ public final class CourseNode: SCNNode {
                 p.spreadingAngle = 0; p.emittingDirection = SCNVector3(right ? 1 : -1, 0, 0); p.stretchFactor = 0.07; p.particleColor = PColor(rgb: c, 0.55); p.isLightingEnabled = false
                 emit(p, box: V3(0.1, Float(r.h) - 0.4, 2.2), at: V3(Float(right ? r.x : r.x + r.w), mid.y, -0.5))
                 ambient[ambient.count - 1].x0 = Float(r.x); ambient[ambient.count - 1].x1 = Float(r.x + r.w)
-                let t = def.world == .sea ? "AKINTI" : "RÜZGÂR"
+                let t = def.world == .sea ? NovaCore.L("AKINTI", "CURRENT") : NovaCore.L("RÜZGÂR", "WIND")
                 label(right ? "\(t)  ▶" : "◀  \(t)", r.x + r.w / 2, r.y + 0.8, size: 0.42, color: c)
             }
         }
@@ -229,7 +229,7 @@ public final class CourseNode: SCNNode {
             } else if cp.turn {
                 guard seen.insert(cp.r.x).inserted else { continue }
                 let f = CourseProps.flag(); f.simdPosition = V3(x, bottom, -0.9); addChildNode(f)
-                label("◀  DÖNÜŞ", Double(x) - 1.6, Double(-bottom) - 1.1, size: 0.42, color: 0xffe066, z: -1.0)
+                label(NovaCore.L("◀  DÖNÜŞ", "◀  TURN"), Double(x) - 1.6, Double(-bottom) - 1.1, size: 0.42, color: 0xffe066, z: -1.0)
             } else if seen.insert(cp.r.x).inserted {
                 let p = panel(TRect(cp.r.x + 0.4, cp.r.y, 0.2, cp.r.h), z: -1.2, CourseProps.beam(th.edge, power: 0.35)); p.renderingOrder = 2
             }

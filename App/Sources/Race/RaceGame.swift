@@ -219,7 +219,7 @@ final class RaceGame {
         for e in race.events {
             switch e.kind {
             case .timefreeze: frozenFlash += 1
-            case .swap where e.target == player.id: say("Yer değiştirildin!", 0xc58bff)
+            case .swap where e.target == player.id: say(L("Yer değiştirildin!", "You were swapped!"), 0xc58bff)
             default: break
             }
             effects?.show(e)
@@ -245,22 +245,22 @@ final class RaceGame {
         case .land: s.play(.land)
         case .die: s.play(.die); Haptics.hit(); guide?.died()
         case .checkpoint: s.play(.cp)
-        case .autoturn: if player.dir < 0 { say("GERİ DÖN!", 0xffe066) }; s.play(.cp)
-        case .knocked: say("Çarpıldın!", 0xff6fd8); s.play(.bomb); Haptics.hit()
+        case .autoturn: if player.dir < 0 { say(L("GERİ DÖN!", "TURN BACK!"), 0xffe066) }; s.play(.cp)
+        case .knocked: say(L("Çarpıldın!", "You got hit!"), 0xff6fd8); s.play(.bomb); Haptics.hit()
         case .lap:
             s.play(.lap); Haptics.success()
             let n = player.lapTimes.count + 1
-            if n <= laps { say(n == laps ? "SON TUR!" : "TUR \(n)", n == laps ? 0xffe066 : 0x4ef0ff) }
+            if n <= laps { say(n == laps ? L("SON TUR!", "FINAL LAP!") : L("TUR \(n)", "LAP \(n)"), n == laps ? 0xffe066 : 0x4ef0ff) }
         case .item: s.play(.item); Haptics.tap(); if let i = player.item { say(i.title, i.color) }
         case .comet: s.play(.comet)
         case .bomb: s.play(.bomb); Haptics.hit()
         case .boostpad, .bounce: s.play(.boost); Haptics.tap()
         case .turn: s.play(.click)
-        case .stunned: say("Havada kaldın!", 0xc58bff); Haptics.warning()
-        case .frozen: say("Dondun!", 0x9fe8ff); s.play(.freeze); Haptics.warning()
+        case .stunned: say(L("Havada kaldın!", "You're floating!"), 0xc58bff); Haptics.warning()
+        case .frozen: say(L("Dondun!", "Frozen!"), 0x9fe8ff); s.play(.freeze); Haptics.warning()
         case .shieldup: s.play(.shield)
-        case .blocked: say("Kalkan korudu!", 0xffe066); s.play(.shield)
-        case .timefreeze: s.play(.timefreeze); say("Zaman durdu!", 0x9fe8ff)
+        case .blocked: say(L("Kalkan korudu!", "Shield saved you!"), 0xffe066); s.play(.shield)
+        case .timefreeze: s.play(.timefreeze); say(L("Zaman durdu!", "Time stopped!"), 0x9fe8ff)
         case .ice: s.play(.freeze)
         case .finish: s.play(.win); Haptics.success()
         case .skill: s.play(.unlock); Haptics.hit(); say((player.skill?.name ?? "") + "!", 0xffb347)
@@ -289,14 +289,14 @@ final class RaceGame {
         o.onSwap = { [weak self] to, s in
             guard let self, !race.racers[to].remote else { return }
             race.racers[to].apply(swap: s)
-            if to == player.id { say("Yer değiştirildin!", 0xc58bff) }
+            if to == player.id { say(L("Yer değiştirildin!", "You were swapped!"), 0xc58bff) }
         }
         o.onLeft = { [weak self, weak o] i in
             guard let self, let o else { return }
             if !race.racers[i].finished { race.racers[i].name += " (bot)" }
             for (k, r) in race.racers.enumerated() where r.remote && o.drives(k) { r.takeOver() }
         }
-        o.onLost = { [weak self] in self?.goOffline("Bağlantı koptu, botlarla devam") }
+        o.onLost = { [weak self] in self?.goOffline(L("Bağlantı koptu, botlarla devam", "Connection lost, racing bots now")) }
     }
 
     /// Leaves the shared race. Bots replace the other players so this one can still be finished.
@@ -376,11 +376,11 @@ final class RaceGame {
 extension ItemKind {
     var title: String {
         switch self {
-        case .comet: "Kuyruklu Yıldız"
-        case .bomb: "Yerçekimi Bombası"
-        case .timefreeze: "Zamanı Dondur"
-        case .ice: "Buz Patlaması"
-        case .shield: "Kalkan"
+        case .comet: L("Kuyruklu Yıldız", "Comet")
+        case .bomb: L("Yerçekimi Bombası", "Gravity Bomb")
+        case .timefreeze: L("Zamanı Dondur", "Time Freeze")
+        case .ice: L("Buz Patlaması", "Ice Blast")
+        case .shield: L("Kalkan", "Shield")
         }
     }
 }

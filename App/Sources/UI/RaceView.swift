@@ -98,14 +98,14 @@ private struct RaceHUD: View {
                     Button { Sound.shared.play(.click); game.paused = true } label: {
                         Image(systemName: "pause.fill").font(.nova(17)).foregroundStyle(.white).frame(width: 42.u, height: 42.u).background(.black.opacity(0.4), in: .circle)
                     }
-                    .buttonStyle(PressStyle()).accessibilityLabel("Duraklat")
+                    .buttonStyle(PressStyle()).accessibilityLabel(L("Duraklat", "Pause"))
                     if !game.isTutorial { Ranking(game: game).allowsHitTesting(false) }
                 }
                 Spacer()
                 VStack(alignment: .trailing, spacing: 4.u) {
-                    if game.isTutorial { ChipButton(title: "Öğreticiyi atla", icon: "forward.fill") { TutorialEndView.reward(); router.go(.lobby(level: 0, mode: .random)) } }
+                    if game.isTutorial { ChipButton(title: L("Öğreticiyi atla", "Skip tutorial"), icon: "forward.fill") { TutorialEndView.reward(); router.go(.lobby(level: 0, mode: .random)) } }
                     ForEach(Array(game.lapTimes.enumerated()), id: \.offset) { i, t in
-                        Text("Tur \(i + 1)  \(raceTime(t))").font(.nova(13)).monospacedDigit().foregroundStyle(.white).shadow(radius: 2).allowsHitTesting(false)
+                        Text(L("Tur \(i + 1)  \(raceTime(t))", "Lap \(i + 1)  \(raceTime(t))")).font(.nova(13)).monospacedDigit().foregroundStyle(.white).shadow(radius: 2).allowsHitTesting(false)
                     }
                 }
             }
@@ -113,7 +113,7 @@ private struct RaceHUD: View {
 
             Group {
                 VStack(spacing: 0) {
-                    Text("TUR \(game.lap)/\(game.laps)").font(.nova(18, .black)).foregroundStyle(.white)
+                    Text(L("TUR \(game.lap)/\(game.laps)", "LAP \(game.lap)/\(game.laps)")).font(.nova(18, .black)).foregroundStyle(.white)
                     Text(raceTime(game.clock)).font(.nova(15)).monospacedDigit().foregroundStyle(Color(hex: 0xc9d1ff))
                 }
                 .shadow(color: .black.opacity(0.7), radius: 3).padding(.top, 10.u)
@@ -142,7 +142,7 @@ private struct RaceHUD: View {
 
     private var introCard: some View {
         VStack(spacing: 3.u) {
-            Text("\(game.def.planet.uppercased(with: Locale(identifier: "tr_TR")))  •  \(game.def.name)").font(.nova(14, .black)).foregroundStyle(Color.gold)
+            Text("\(game.def.planet.uppercased(with: Language.locale))  •  \(game.def.name)").font(.nova(14, .black)).foregroundStyle(Color.gold)
             Text(game.def.desc).font(.nova(13, .bold)).foregroundStyle(.white).multilineTextAlignment(.center)
         }
         .padding(.horizontal, 20.u).padding(.vertical, 10.u).frame(maxWidth: 430.u)
@@ -167,7 +167,7 @@ private struct Ranking: View {
             }
         }
         .animation(.spring(duration: 0.35), value: game.rows)
-        .accessibilityElement(children: .ignore).accessibilityLabel("Sıran \(game.place)")
+        .accessibilityElement(children: .ignore).accessibilityLabel(L("Sıran \(game.place)", "Your place: \(game.place)"))
     }
 }
 
@@ -222,7 +222,7 @@ private struct Buttons: View {
             }
         }
         .frame(width: layout.skillR * 2, height: layout.skillR * 2)
-        .overlay(alignment: .top) { Text("ÖZEL").font(.nova(11, .black)).foregroundStyle(Color.amber).shadow(color: .black, radius: 2).offset(y: -16.u) }
+        .overlay(alignment: .top) { Text(L("ÖZEL", "SPECIAL")).font(.nova(11, .black)).foregroundStyle(Color.amber).shadow(color: .black, radius: 2).offset(y: -16.u) }
         .shadow(color: ready ? Color.amber.opacity(0.9) : .clear, radius: 11.u)
         .scaleEffect(ready ? 1 : 0.94).animation(.spring(duration: 0.4, bounce: 0.6), value: ready)
     }
@@ -261,14 +261,14 @@ private struct PauseView: View {
         ZStack {
             Color(hex: 0x05071a, 0.78)
             VStack(spacing: 12.u) {
-                Text(game.canFreeze ? "DURAKLATILDI" : "MENÜ").font(.nova(34, .black)).foregroundStyle(.white).glow(.cyan)
-                if !game.canFreeze { Text("Çevrimiçi yarış arkada devam ediyor").font(.nova(14, .bold)).foregroundStyle(Color(hex: 0xff9fb5)) }
-                NovaButton(title: "Devam et", icon: "play.fill", height: 50, width: 260) { game.paused = false }
+                Text(game.canFreeze ? L("DURAKLATILDI", "PAUSED") : L("MENÜ", "MENU")).font(.nova(34, .black)).foregroundStyle(.white).glow(.cyan)
+                if !game.canFreeze { Text(L("Çevrimiçi yarış arkada devam ediyor", "The online race is still going")).font(.nova(14, .bold)).foregroundStyle(Color(hex: 0xff9fb5)) }
+                NovaButton(title: L("Devam et", "Resume"), icon: "play.fill", height: 50, width: 260) { game.paused = false }
                 HStack(spacing: 10.u) {
-                    NovaButton(title: "Ses", icon: store.data.sound ? "speaker.wave.2.fill" : "speaker.slash.fill", color: store.data.sound ? .gold : .dim, height: 44, width: 125) { store.data.sound.toggle() }
-                    NovaButton(title: "Müzik", icon: store.data.music ? "music.note" : "speaker.slash.fill", color: store.data.music ? .gold : .dim, height: 44, width: 125) { store.data.music.toggle(); Sound.shared.refreshMusic() }
+                    NovaButton(title: L("Ses", "Sound"), icon: store.data.sound ? "speaker.wave.2.fill" : "speaker.slash.fill", color: store.data.sound ? .gold : .dim, height: 44, width: 125) { store.data.sound.toggle() }
+                    NovaButton(title: L("Müzik", "Music"), icon: store.data.music ? "music.note" : "speaker.slash.fill", color: store.data.music ? .gold : .dim, height: 44, width: 125) { store.data.music.toggle(); Sound.shared.refreshMusic() }
                 }
-                NovaButton(title: game.isTutorial ? "Menüye dön" : "Yarıştan çık", icon: "rectangle.portrait.and.arrow.right", color: .rose, height: 44, width: 260, action: exit)
+                NovaButton(title: game.isTutorial ? L("Menüye dön", "Back to menu") : L("Yarıştan çık", "Leave race"), icon: "rectangle.portrait.and.arrow.right", color: .rose, height: 44, width: 260, action: exit)
             }
         }
         .accessibilityAddTraits(.isModal)
@@ -292,12 +292,12 @@ private struct TutorialEndView: View {
         ZStack {
             Color(hex: 0x05071a, 0.84)
             VStack(spacing: 12.u) {
-                Text("HAZIRSIN!").font(.nova(44, .black)).foregroundStyle(Color.gold).glow(.amber, 14)
-                Text("Şimdi Uzay İstasyonu'nda 5 rakibe karşı yarış.\nİlk 3'e girersen yeni bölüm açılır.").font(.nova(16)).foregroundStyle(.white).multilineTextAlignment(.center)
-                if gained { Label("Öğretici ödülü: +50 yıldız tozu", systemImage: "sparkle").font(.nova(16, .black)).foregroundStyle(Color.gold) }
+                Text(L("HAZIRSIN!", "YOU'RE READY!")).font(.nova(44, .black)).foregroundStyle(Color.gold).glow(.amber, 14)
+                Text(L("Şimdi Uzay İstasyonu'nda 5 rakibe karşı yarış.\nİlk 3'e girersen yeni bölüm açılır.", "Now race 5 rivals on the Space Station.\nFinish in the top 3 to unlock a new level.")).font(.nova(16)).foregroundStyle(.white).multilineTextAlignment(.center)
+                if gained { Label(L("Öğretici ödülü: +50 yıldız tozu", "Tutorial reward: +50 stardust"), systemImage: "sparkle").font(.nova(16, .black)).foregroundStyle(Color.gold) }
                 HStack(spacing: 14.u) {
-                    NovaButton(title: "Menü", color: .rose, height: 50, width: 150) { router.go(.menu) }
-                    NovaButton(title: "Yarışa başla", icon: "flag.checkered", height: 50, width: 210) { router.go(.lobby(level: 0, mode: .random)) }
+                    NovaButton(title: L("Menü", "Menu"), color: .rose, height: 50, width: 150) { router.go(.menu) }
+                    NovaButton(title: L("Yarışa başla", "Start racing"), icon: "flag.checkered", height: 50, width: 210) { router.go(.lobby(level: 0, mode: .random)) }
                 }
                 .padding(.top, 6.u)
             }
@@ -321,11 +321,11 @@ private struct ResultView: View {
             if champion { Confetti() }
             HStack(spacing: 22.u) {
                 VStack(spacing: 7.u) {
-                    Text(!result.finished ? "SÜRE DOLDU" : champion ? "ŞAMPİYON!" : "\(result.place + 1). OLDUN").font(.nova(34, .black)).foregroundStyle(champion ? Color.gold : .white).glow(champion ? .amber : .cyan, 12)
+                    Text(!result.finished ? L("SÜRE DOLDU", "TIME'S UP") : champion ? L("ŞAMPİYON!", "CHAMPION!") : L("\(result.place + 1). OLDUN", "YOU'RE #\(result.place + 1)")).font(.nova(34, .black)).foregroundStyle(champion ? Color.gold : .white).glow(champion ? .amber : .cyan, 12)
                         .lineLimit(1).minimumScaleFactor(0.6)
                     CharacterView(char: game.setup.seats[game.setup.me].char, height: 118, helmet: SaveStore.shared.data.equipped.contains("helmet"), alive: true, cheers: result.place < 3).padding(.bottom, 8.u)
-                    if result.record { Label("Yeni rekor: \(raceTime(game.player.finishTime))", systemImage: "stopwatch.fill").font(.nova(14, .black)).foregroundStyle(Color.cyan) }
-                    Label("+\(result.reward) yıldız tozu", systemImage: "sparkle").font(.nova(16, .black)).foregroundStyle(Color.gold)
+                    if result.record { Label(L("Yeni rekor: \(raceTime(game.player.finishTime))", "New record: \(raceTime(game.player.finishTime))"), systemImage: "stopwatch.fill").font(.nova(14, .black)).foregroundStyle(Color.cyan) }
+                    Label(L("+\(result.reward) yıldız tozu", "+\(result.reward) stardust"), systemImage: "sparkle").font(.nova(16, .black)).foregroundStyle(Color.gold)
                     Text(message).font(.nova(14, .black)).foregroundStyle(result.qualified ? Color.cyan : Color(hex: 0xff9fb5)).multilineTextAlignment(.center)
                         .scaleEffect(result.unlocked && pulse ? 1.07 : 1)
                 }
@@ -335,9 +335,9 @@ private struct ResultView: View {
                         line(i, l).offset(x: shown ? 0 : 60.u).opacity(shown ? 1 : 0).animation(.spring(duration: 0.4, bounce: 0.25).delay(0.15 + Double(i) * 0.08), value: shown)
                     }
                     HStack(spacing: 9.u) {
-                        NovaButton(title: "Bölümler", color: .rose, height: 46, width: 118) { router.go(.levels(world: level / Levels.perWorld)) }
-                        NovaButton(title: "Tekrar", icon: "arrow.clockwise", color: canNext ? .gold : .cyan, height: 46, width: canNext ? 118 : 236) { router.go(.lobby(level: level, mode: .random)) }
-                        if canNext { NovaButton(title: "Sonraki", icon: "chevron.right.2", height: 46, width: 130) { router.go(.lobby(level: level + 1, mode: .random)) } }
+                        NovaButton(title: L("Bölümler", "Levels"), color: .rose, height: 46, width: 118) { router.go(.levels(world: level / Levels.perWorld)) }
+                        NovaButton(title: L("Tekrar", "Again"), icon: "arrow.clockwise", color: canNext ? .gold : .cyan, height: 46, width: canNext ? 118 : 236) { router.go(.lobby(level: level, mode: .random)) }
+                        if canNext { NovaButton(title: L("Sonraki", "Next"), icon: "chevron.right.2", height: 46, width: 130) { router.go(.lobby(level: level + 1, mode: .random)) } }
                     }
                     .padding(.top, 8.u)
                 }
@@ -351,9 +351,9 @@ private struct ResultView: View {
 
     private var canNext: Bool { result.hasNext && SaveStore.shared.data.unlocked > game.setup.level }
     private var message: String {
-        if result.unlocked { return "YENİ BÖLÜM AÇILDI:\n\(Levels.all[game.setup.level + 1].name)" }
-        if result.qualified { return result.hasNext ? "İlk 3! Sonraki bölüm zaten açık." : "Galaksinin son bölümünü de geçtin!" }
-        return "Sonraki bölüm için ilk 3'e gir.\nTekrar dene!"
+        if result.unlocked { return L("YENİ BÖLÜM AÇILDI:\n\(Levels.all[game.setup.level + 1].name)", "NEW LEVEL UNLOCKED:\n\(Levels.all[game.setup.level + 1].name)") }
+        if result.qualified { return result.hasNext ? L("İlk 3! Sonraki bölüm zaten açık.", "Top 3! The next level is already open.") : L("Galaksinin son bölümünü de geçtin!", "You've beaten the last level in the galaxy!") }
+        return L("Sonraki bölüm için ilk 3'e gir.\nTekrar dene!", "Finish in the top 3 for the next level.\nTry again!")
     }
 
     private func line(_ i: Int, _ l: RaceGame.Result.Line) -> some View {
@@ -362,7 +362,7 @@ private struct ResultView: View {
             CharacterView(char: l.char, height: 36)
             Text(l.name).font(.nova(15)).lineLimit(1).minimumScaleFactor(0.7)
             Spacer()
-            Text(l.time.map(raceTime) ?? "yarışta").font(.nova(14, .bold)).monospacedDigit()
+            Text(l.time.map(raceTime) ?? L("yarışta", "racing")).font(.nova(14, .bold)).monospacedDigit()
             Label("\(l.reward)", systemImage: "sparkle").font(.nova(13)).foregroundStyle(l.me ? Color.ink : .gold).frame(width: 52.u, alignment: .trailing)
         }
         .foregroundStyle(l.me ? Color.ink : .white)

@@ -54,7 +54,7 @@ final class Matchmaker {
             } catch {
                 guard !Task.isCancelled else { return }
                 leave()
-                phase = mode == .random ? .offline : .failed((error as? RoomError)?.text ?? "Bağlanılamadı. İnternetini kontrol et.")
+                phase = mode == .random ? .offline : .failed((error as? RoomError)?.text ?? L("Bağlanılamadı. İnternetini kontrol et.", "Couldn't connect. Check your internet connection."))
             }
         }
     }
@@ -63,9 +63,9 @@ final class Matchmaker {
         case missing, started, full
         var text: String {
             switch self {
-            case .missing: "Bu kodla açık bir oda yok."
-            case .started: "Bu odada yarış başlamış."
-            case .full: "Oda dolu."
+            case .missing: L("Bu kodla açık bir oda yok.", "There's no open room with this code.")
+            case .started: L("Bu odada yarış başlamış.", "The race in this room has already started.")
+            case .full: L("Oda dolu.", "The room is full.")
             }
         }
     }
@@ -171,7 +171,7 @@ final class Matchmaker {
         guard let v = s.value as? [String: Any], let name = v["name"] as? String, let char = v["char"] as? Int else { return }
         joined[s.key] = v["at"] as? Double ?? 0
         guard s.key != uid, phase != .starting, seats.count < Self.maxSeats, !seats.contains(where: { $0.id == s.key }) else { return }
-        seats.append(Seat(id: s.key, name: SaveStore.isAllowed(name) ? name : "Oyuncu", char: char, kind: .online))
+        seats.append(Seat(id: s.key, name: SaveStore.isAllowed(name) ? name : L("Oyuncu", "Player"), char: char, kind: .online))
         Sound.shared.play(.click)
     }
 
@@ -179,7 +179,7 @@ final class Matchmaker {
         joined[id] = nil
         guard phase != .starting else { return }
         seats.removeAll { $0.id == id }
-        if id == hostID, id != uid { leave(); phase = .failed("Oda sahibi ayrıldı.") }
+        if id == hostID, id != uid { leave(); phase = .failed(L("Oda sahibi ayrıldı.", "The host left the room.")) }
     }
 
     private func writeStart() {
@@ -209,7 +209,7 @@ final class Matchmaker {
         phase = .starting
         let names = Dictionary(uniqueKeysWithValues: seats.map { ($0.id, $0) })
         seats = [seats[0]] + info.seats.filter { $0.id != uid }.map {
-            names[$0.id] ?? Seat(id: $0.id, name: $0.bot || SaveStore.isAllowed($0.name) ? $0.name : "Oyuncu", char: $0.char, kind: $0.bot ? .bot : .online)
+            names[$0.id] ?? Seat(id: $0.id, name: $0.bot ? Roster.at($0.char).name : SaveStore.isAllowed($0.name) ? $0.name : L("Oyuncu", "Player"), char: $0.char, kind: $0.bot ? .bot : .online)
         }
     }
 

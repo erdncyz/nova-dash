@@ -115,7 +115,7 @@ final class Cloud {
         let snap = try await read(root.child("top/l\(level)").queryOrdered(byChild: "ms").queryLimited(toFirst: 10))
         let rows = (snap.value as? [String: [String: Any]] ?? [:]).compactMap { id, v -> TopEntry? in
             guard let name = v["name"] as? String, let ms = v["ms"] as? Int else { return nil }
-            return TopEntry(id: id, name: SaveStore.isAllowed(name) ? name : "Oyuncu", char: v["char"] as? Int ?? 0, ms: ms)
+            return TopEntry(id: id, name: SaveStore.isAllowed(name) ? name : L("Oyuncu", "Player"), char: v["char"] as? Int ?? 0, ms: ms)
         }
         return rows.sorted { $0.ms < $1.ms }
     }
