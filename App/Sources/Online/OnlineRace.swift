@@ -19,7 +19,8 @@ final class OnlineRace {
     var meIndex: Int { info.seats.firstIndex { $0.id == me } ?? 0 }
     var goDate: Date { Cloud.shared.localDate(serverMs: info.goAt) }
 
-    var onState: ((Int, Racer.Snapshot, [RacerEvent]) -> Void)?
+    /// Seat, state, race time on the sending device, events since the last report.
+    var onState: ((Int, Racer.Snapshot, Double, [RacerEvent]) -> Void)?
     var onHit: ((_ from: Int, _ to: Int, Racer.Hit, Double) -> Void)?
     var onSwap: ((_ to: Int, Racer.Snapshot) -> Void)?
     /// A player left. Argument: seat index.
@@ -77,20 +78,22 @@ final class OnlineRace {
             finishTime: v[7] >= 0 ? Double(v[7]) / 1000 : nil, shield: v[8] & 1 != 0, dead: v[8] & 2 != 0, stun: v[8] & 4 != 0, freeze: v[8] & 8 != 0)
     }
 
-    /// "seat:snapshot:events" per racer this device drives, joined by "|".
-    func send(_ rows: [(Int, Racer.Snapshot, [RacerEvent])]) {
+    /// Race time in ms, then "seat:snapshot:events" per racer this device drives, joined by "|".
+    func send(_ rows: [(Int, Racer.Snapshot, [RacerEvent])], time: Double) {
         guard !closed else { return }
-        room.child("state/\(me)").setValue(rows.map { "\($0.0):\(Self.pack($0.1)):\($0.2.prefix(6).map(\.rawValue).joined(separator: ","))" }.joined(separator: "|"))
+        room.child("state/\(me)").setValue(([String(Int(time * 1000))] + rows.map { "\($0.0):\(Self.pack($0.1)):\($0.2.prefix(6).map(\.rawValue).joined(separator: ","))" }).joined(separator: "|"))
     }
 
     private func received(state snap: DataSnapshot) {
         guard snap.key != me, present.contains(snap.key), let text = snap.value as? String else { return }
-        for row in text.split(separator: "|") {
+        let rows = text.split(separator: "|")
+        guard let ms = rows.first.flatMap({ Int($0) }), 0..<3_600_000 ~= ms else { return }
+        for row in rows.dropFirst() {
             let p = row.split(separator: ":", omittingEmptySubsequences: false)
             guard p.count == 3, let i = Int(p[0]), info.seats.indices.contains(i), let s = Self.unpack(p[1]) else { continue }
             // a player reports itself, only the host reports the others
             guard info.seats[i].id == snap.key || (snap.key == host && !present.contains(info.seats[i].id)) else { continue }
-            onState?(i, s, p[2].split(separator: ",").compactMap { RacerEvent(rawValue: String($0)) })
+            onState?(i, s, Double(ms) / 1000, p[2].split(separator: ",").compactMap { RacerEvent(rawValue: String($0)) })
         }
     }
 

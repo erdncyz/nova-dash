@@ -83,6 +83,8 @@ final class RaceGame {
     @ObservationIgnored weak var effects: RaceEffects?
     @ObservationIgnored private(set) var online: OnlineRace?
     @ObservationIgnored private var acc = 0.0
+    /// Online: race time still to be made up after a stall.
+    @ObservationIgnored private var behind = 0.0
     @ObservationIgnored private var countdown = 3.6
     @ObservationIgnored private var hudTimer = 0.0
     @ObservationIgnored private var netTimer = 0.0
@@ -140,8 +142,13 @@ final class RaceGame {
             if guide.waiting { acc = 0; alpha = 1; refreshHUD(dt); return }
             if guide.slow { speed = 0.3 }
         }
-        // online, catch up after a stall so every device stays on the same clock
-        acc += online != nil ? min(delta, 1) : dt * speed
+        acc += dt * speed
+        // online, make up for a stall bit by bit: every device stays on the same clock and nobody leaps ahead
+        if online != nil {
+            behind = min(2, behind + delta - dt)
+            let more = min(behind, dt * 0.3)
+            behind -= more; acc += more
+        }
         while acc >= STEP {
             acc -= STEP
             for (i, r) in race.racers.enumerated() { previous[i] = TPoint(x: r.x, y: r.y) }
@@ -162,6 +169,8 @@ final class RaceGame {
         let now = Int(ceil(countdown - 0.6))
         if countdown <= 0.6 {
             race.started = true; started = true
+            // a device that was still loading when the race began catches up too
+            behind = online == nil ? 0 : min(2, 0.6 - countdown)
             count = "GO!"; Sound.shared.play(.go); Haptics.hit()
             after(0.8) { $0.count = "" }
         } else if now <= 3, now != before || count.isEmpty { count = String(now); Sound.shared.play(.count); Haptics.tap() }
@@ -276,10 +285,9 @@ final class RaceGame {
             r.onRemoteHit = { [weak o] kind, t in MainActor.assumeIsolated { o?.sendHit(i, kind, t) } }
         }
         race.onRemoteSwap = { [weak o] r in MainActor.assumeIsolated { o?.sendSwap(r.id, r.snapshot) } }
-        o.onState = { [weak self] i, s, events in
-            guard let r = self?.race.racers[i], r.remote else { return }
-            r.apply(remote: s)
-            r.events += events
+        o.onState = { [weak self] i, s, sentAt, events in
+            guard let self, race.racers[i].remote else { return }
+            race.racers[i].apply(remote: s, sentAt: sentAt, now: race.time, events: events)
         }
         o.onHit = { [weak self] from, to, kind, t in
             guard let self, !race.racers[to].remote else { return }
@@ -313,7 +321,7 @@ final class RaceGame {
         netTimer -= dt
         guard netTimer <= 0 else { return }
         netTimer = 0.1
-        online.send(race.racers.filter { !$0.remote }.map { ($0.id, $0.snapshot, outbox[$0.id]) })
+        online.send(race.racers.filter { !$0.remote }.map { ($0.id, $0.snapshot, outbox[$0.id]) }, time: race.time)
         for i in outbox.indices { outbox[i] = [] }
     }
 

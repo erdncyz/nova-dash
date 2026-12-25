@@ -63,7 +63,7 @@ public final class Racer {
 
     /// Online: another player's game drives this racer, we only show it.
     public var remote = false
-    public var netTarget: TPoint?
+    var track = RemoteTrack()
     /// Online: called instead of applying a hit to a remote racer.
     public var onRemoteHit: ((Hit, Double) -> Void)?
 
@@ -342,20 +342,36 @@ public final class Racer {
     }
 
     /// Position report for a racer another device drives.
-    public func apply(remote s: Snapshot) {
-        if netTarget == nil || abs(s.x - x) > 400 || abs(s.y - y) > 400 { x = s.x; y = s.y }
-        netTarget = TPoint(x: s.x, y: s.y)
-        adopt(s)
-        shield = s.shield ? 1 : 0; dead = s.dead ? 0.1 : 0; stun = s.stun ? 0.1 : 0; freeze = s.freeze ? 0.1 : 0
-        grounded = s.vy == 0
+    /// - Parameters:
+    ///   - sentAt: race time on the sending device
+    ///   - now: race time here
+    public func apply(remote s: Snapshot, sentAt: Double, now: Double, events e: [RacerEvent] = []) {
+        track.add(.init(t: sentAt, state: s, events: e), now: now)
+        // the result counts at once, the picture follows a moment later
         if let t = s.finishTime, !finished { finished = true; finishTime = t; events.append(.finish) }
+    }
+
+    /// Moves a racer driven by another device along its reported path.
+    func follow(_ dt: Double, now: Double) {
+        guard let s = track.step(dt, now: now) else { return }
+        for r in s.passed {
+            let s = r.state
+            adopt(s)
+            shield = s.shield ? 1 : 0; dead = s.dead ? 0.1 : 0; stun = s.stun ? 0.1 : 0; freeze = s.freeze ? 0.1 : 0
+            grounded = s.vy == 0
+            events += r.events
+        }
+        let dx = s.at.x - x, dy = s.at.y - y
+        if abs(dx) > 130 || abs(dy) > 130 { x = s.at.x; y = s.at.y; return }
+        // move with the path and quietly remove what is left of a wrong guess
+        x += s.by.x + (dx - s.by.x) * 0.12; y += s.by.y + (dy - s.by.y) * 0.12
     }
 
     /// A rival swapped places with this locally driven racer.
     public func apply(swap s: Snapshot) {
         x = s.x; y = s.y
         adopt(s)
-        netTarget = nil; zones = 0; manualTurn = 0; chute = false
+        zones = 0; manualTurn = 0; chute = false
         events.append(.knocked)
     }
 
@@ -366,5 +382,5 @@ public final class Racer {
     }
 
     /// The player driving this racer left: hand it to a local bot.
-    public func takeOver() { remote = false; netTarget = nil; dead = 0; stun = 0; freeze = 0 }
+    public func takeOver() { remote = false; track = RemoteTrack(); dead = 0; stun = 0; freeze = 0 }
 }

@@ -10,7 +10,7 @@ final class RacerNode: SCNNode {
     private static let size: Float = 1.32
     private static let rainbow = [0xff5b6e, 0xffb347, 0xffe066, 0x58d68d, 0x4ef0ff, 0x8f7bff]
 
-    private let racer: Racer, lane: Double
+    let racer: Racer, lane: Double
     private let turner = SCNNode(), stretcher = SCNNode(), animal: AnimalNode
     private let shadow = SCNNode(geometry: SCNPlane(width: 1.25, height: 0.62))
     private let ice: SCNNode, bubble: SCNNode, aura: SCNNode

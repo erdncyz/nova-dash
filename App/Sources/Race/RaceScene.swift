@@ -125,6 +125,11 @@ final class RaceScene: NSObject, RaceEffects {
             let jumped = abs(r.x - p.x) > 80 || abs(r.y - p.y) > 80 // respawn, blink, swap
             racers[i].update(x: jumped ? r.x : p.x + (r.x - p.x) * a, y: jumped ? r.y : p.y + (r.y - p.y) * a, dt: d, time: game.race.time)
         }
+        #if DEBUG
+        if UserDefaults.standard.bool(forKey: "netlog"), game.race.started, d > 0 {
+            print("NET \(game.race.time) \(d) " + racers.map { "\(Int($0.spot.x * 10)),\(Int($0.spot.y * 10)),\($0.racer.remote ? 1 : 0)" }.joined(separator: " "))
+        }
+        #endif
         let at = racers[me.id].spot
         lead += (Double(me.dir) * 80 - lead) * (1 - exp(-d * 2.4))
         zoom += ((me.comet > 0 || me.isDashing ? 1.12 : 1) - zoom) * (1 - exp(-d * 6))

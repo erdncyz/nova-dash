@@ -70,11 +70,7 @@ public final class Race {
             var inp = RacerInput()
             if brains[r.id] != nil { inp = think(r, dt) } else if r.isPlayer, let playerInput { inp = playerInput }
             if r.remote {
-                // online puppet: glide towards the last reported position
-                if var t = r.netTarget {
-                    t.x += r.vx * dt; r.netTarget = t
-                    r.x += (t.x - r.x) * 0.25; r.y += (t.y - r.y) * 0.25
-                }
+                r.follow(dt, now: time)
                 r.progress = r.computeProgress()
             } else {
                 r.update(dt, inp, time: time)
@@ -197,7 +193,7 @@ public final class Race {
         func sw<T>(_ k: ReferenceWritableKeyPath<Racer, T>) { let t = r[keyPath: k]; r[keyPath: k] = o[keyPath: k]; o[keyPath: k] = t }
         sw(\.x); sw(\.y); sw(\.vx); sw(\.vy); sw(\.dir); sw(\.cpCount); sw(\.lastCp); sw(\.manualTurn)
         sw(\.lapStart); sw(\.lapTimes); sw(\.grounded); sw(\.zones); sw(\.chute)
-        if o.remote { onRemoteSwap?(o); o.netTarget = TPoint(x: o.x, y: o.y) }
+        if o.remote { onRemoteSwap?(o); o.track.restart(x: o.x, y: o.y, now: time) }
         r.progress = r.computeProgress(); o.progress = o.computeProgress()
     }
 
