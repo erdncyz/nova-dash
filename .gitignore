@@ -1,0 +1,9 @@
+.DS_Store
+.build/
+build/
+DerivedData/
+xcuserdata/
+*.xcodeproj/
+.firebase/
+*.log
+GoogleService-Info.plist

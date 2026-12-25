@@ -1,0 +1,86 @@
+extension Levels {
+    static let moonTheme = Theme(skyTop: 0x0d1330, skyBottom: 0x26305e, neb1: 0x6a8cff, neb2: 0x9fe8ff, planet: 0xd9dfee, planetShade: 0xaab3cc, ring: 0xffffff, tile: 0x232a52, tileDeep: 0x161b38, tileFace: 0x2c3566, edge: 0x9fe8ff, edgeLight: 0xffffff, under: 0x6a8cff, side: 0x3b4a9a, hazard: 0xff4f6e, hazardTop: 0xffb347, zone: 0x8aa8ff)
+
+    public static let worlds: [World] = [
+        World(
+            key: .station, name: "Uzay İstasyonu", hazard: "plazma",
+            blurb: "İstasyonun içinde: yerçekimsiz odalar, ışın asansörleri, devriye dronları.",
+            interior: true, mover: .ball, moverName: "nöbetçi drone",
+            pool: [.flat, .liftDown, .climb, .spikeRun, .moverRun, .gap, .stairsUp], signature: [.lowgRoom, .liftUp],
+            flatMix: [(.pit, 1.5), (.block, 2), (.boost, 1.5)],
+            names: ["Kalkış Rıhtımı", "Yerçekimsiz Koridor", "Reaktör Halkası", "Kontrol Kulesi"],
+            theme: Theme(skyTop: 0x101830, skyBottom: 0x1c2a4a, neb1: 0x4ef0ff, neb2: 0x8f7bff, planet: 0x9fe8ff, planetShade: 0x6a8cff, ring: 0xffffff, tile: 0x2c3a58, tileDeep: 0x1a2238, tileFace: 0x364870, edge: 0x4ef0ff, edgeLight: 0xffffff, under: 0x4ef0ff, side: 0x52648c, hazard: 0xff2f7a, hazardTop: 0xffb347, zone: 0x9a6bff)),
+        World(
+            key: .candy, name: "Şeker Gezegeni", hazard: "kaynar şurup",
+            blurb: "Uçan pasta adaları, zıplatan jöleler, yapışkan karamel.",
+            interior: false, mover: .ball, moverName: "yuvarlanan şeker",
+            pool: [.flat, .pyramid, .stairsDown, .moverRun, .gap, .islands], signature: [.islands, .bounceGap],
+            flatMix: [(.slow, 2), (.bounce, 1.2), (.block, 1), (.pit, 1)],
+            names: ["Şeker Vadisi", "Pasta Adaları", "Jöle Köprüsü", "Pamuk Şeker Bulutları"],
+            theme: Theme(skyTop: 0x5a1f5e, skyBottom: 0xd65f9c, neb1: 0xffb3e0, neb2: 0xfff0a0, planet: 0xffd1ec, planetShade: 0xff9fd2, ring: 0xffffff, tile: 0x5a3020, tileDeep: 0x3e2016, tileFace: 0x6e3b27, edge: 0xffc2e2, edgeLight: 0xffffff, under: 0xff8fc8, side: 0x8a4b33, hazard: 0xff3b6b, hazardTop: 0xffd1e0, zone: 0xfff0a0, slow: 0xe0952e, bounce: 0x4ef0a0)),
+        World(
+            key: .forest, name: "Orman Gezegeni", hazard: "dikenli bataklık",
+            blurb: "Dev ağaç gövdelerine tırman, mantarlarla zıpla, dallardan atla.",
+            interior: false, mover: .ball, moverName: "yuvarlanan kütük",
+            pool: [.flat, .islands, .stairsUp, .stairsDown, .moverRun, .gap, .drop], signature: [.climb, .bounceGap],
+            flatMix: [(.slow, 1.4), (.bounce, 1), (.block, 1.5), (.pit, 1)],
+            names: ["Mantar Ormanı", "Yaprak Rüzgârı", "Sarmaşık Yolu", "Kadim Ağaç"],
+            theme: Theme(skyTop: 0x06180f, skyBottom: 0x245a3a, neb1: 0x9bff6b, neb2: 0xffe08a, planet: 0xfff2c2, planetShade: 0xe6d49a, ring: 0x000000, tile: 0x4a3322, tileDeep: 0x2e1f14, tileFace: 0x5b3f2a, edge: 0x6fe36b, edgeLight: 0xc8ff9e, under: 0x2f8a3a, side: 0x6b4a32, hazard: 0x8ac926, hazardTop: 0xe6ff6b, zone: 0xc8ff9e, slow: 0x6b4520, bounce: 0xff4f6e), windIn: [1, 3]),
+        World(
+            key: .ice, name: "Buz Gezegeni", hazard: "buzlu su",
+            blurb: "Kaygan buz dağları: zirveye çık, buz kütlelerinden atla.",
+            interior: false, mover: .ball, moverName: "dev kartopu",
+            pool: [.flat, .stairsUp, .stairsDown, .climb, .drop, .gap, .moverRun], signature: [.pyramid, .islands],
+            flatMix: [(.pit, 1), (.block, 2), (.boost, 1)],
+            names: ["Donmuş Göl", "Buz Dağı", "Kar Fırtınası", "Kutup Zirvesi"],
+            theme: Theme(skyTop: 0x06202e, skyBottom: 0x1b4a6b, neb1: 0x5ef7ff, neb2: 0xb5fffb, planet: 0xbfefff, planetShade: 0x7fc8e6, ring: 0xe8fdff, tile: 0x1f4a66, tileDeep: 0x10273a, tileFace: 0x2b5f80, edge: 0xe8fdff, edgeLight: 0xffffff, under: 0x5ef7ff, side: 0x4f8db0, hazard: 0x2f7bff, hazardTop: 0x9fe8ff, zone: 0x5ef7ff), accelMul: 0.45, windIn: [2, 3]),
+        World(
+            key: .pyramid, name: "Mısır Piramidi", hazard: "diken tuzağı",
+            blurb: "Piramidin içinde: taş basamaklar, gizli bacalar, diken tuzakları ve yuvarlanan kayalar.",
+            interior: true, mover: .ball, moverName: "yuvarlanan kaya",
+            pool: [.flat, .climb, .drop, .trench, .spikeRun, .stairsUp, .stairsDown], signature: [.pyramid, .moverRun],
+            flatMix: [(.slow, 2), (.pit, 1.5), (.block, 1.5)],
+            names: ["Firavunun Kapısı", "Kum Saati Salonu", "Gizli Mezar", "Altın Oda"],
+            theme: Theme(skyTop: 0x3a2410, skyBottom: 0x6a4420, neb1: 0xffb347, neb2: 0xffe08a, planet: 0xffe08a, planetShade: 0xd8a04a, ring: 0x000000, tile: 0x8a6232, tileDeep: 0x5e4020, tileFace: 0x9c7240, edge: 0xffd88a, edgeLight: 0xfff2c8, under: 0x5e4020, side: 0xb08048, hazard: 0x3a2a1a, hazardTop: 0xd8d8d8, zone: 0xffe08a, slow: 0xe8cf8a)),
+        World(
+            key: .sea, name: "Okyanus Gezegeni", hazard: "deniz kestanesi",
+            blurb: "Su havuzlarında yüz (her dokunuş bir kulaç), mercan adalarından atla.",
+            interior: false, mover: .ball, moverName: "yuvarlanan kirpi balığı",
+            pool: [.flat, .islands, .gap, .moverRun, .stairsUp, .stairsDown, .drop], signature: [.pool, .pool],
+            flatMix: [(.pit, 1.5), (.block, 2), (.boost, 0.8)],
+            names: ["Mercan Resifi", "Batık Gemi", "Akıntı Kanyonu", "Denizanası Bahçesi"],
+            theme: Theme(skyTop: 0x021a33, skyBottom: 0x0a5a7a, neb1: 0x4ad8ff, neb2: 0x9fffe0, planet: 0x9fe8ff, planetShade: 0x5ab8d8, ring: 0x000000, tile: 0x2a3f52, tileDeep: 0x18283a, tileFace: 0x35506a, edge: 0xff8a7a, edgeLight: 0xffd0c0, under: 0x4ad8ff, side: 0x4a6a82, hazard: 0x3a1050, hazardTop: 0xff4fd8, zone: 0x9fffe0, water: 0x2fa8ff), windIn: [2, 3]),
+        World(
+            key: .metro, name: "Metro", hazard: "elektrikli ray",
+            blurb: "Metro tünellerinde yarış: trenlerin üstünden atla, yürüyen merdivenlere bin.",
+            interior: true, mover: .train, moverName: "metro treni",
+            pool: [.flat, .liftUp, .drop, .stairsUp, .stairsDown, .gap, .spikeRun], signature: [.moverRun, .moverRun],
+            flatMix: [(.boost, 2), (.pit, 1.5), (.block, 1.2)],
+            names: ["Merkez İstasyon", "Gece Hattı", "Aktarma Tüneli", "Son Durak"],
+            theme: Theme(skyTop: 0x1a1c26, skyBottom: 0x2a2e3e, neb1: 0xffe066, neb2: 0x4ef0ff, planet: 0xfff4c2, planetShade: 0xe0d29a, ring: 0x000000, tile: 0x3a3f52, tileDeep: 0x23262f, tileFace: 0x474d64, edge: 0xffe066, edgeLight: 0xffffff, under: 0xff4f6e, side: 0x5a6078, hazard: 0xb44dff, hazardTop: 0xf0c8ff, zone: 0x4ef0ff, bounce: 0x4ef0ff)),
+        World(
+            key: .golf, name: "Golf Gezegeni", hazard: "su birikintisi",
+            blurb: "İnişli çıkışlı çimler, kum tuzakları, su birikintileri ve yuvarlanan golf topları.",
+            interior: false, mover: .ball, moverName: "dev golf topu",
+            pool: [.flat, .stairsUp, .stairsDown, .gap, .trench, .islands], signature: [.pyramid, .moverRun],
+            flatMix: [(.slow, 2.5), (.pit, 1.5), (.block, 1)],
+            names: ["Yeşil Çayır", "Kum Tuzakları", "Rüzgârlı Delik", "Şampiyonluk Sahası"],
+            theme: Theme(skyTop: 0x1d2f66, skyBottom: 0xd88a5a, neb1: 0xffd08a, neb2: 0xffffff, planet: 0xfff0c0, planetShade: 0xffd890, ring: 0x000000, tile: 0x4a3a28, tileDeep: 0x2e2418, tileFace: 0x5a4632, edge: 0x7ee05a, edgeLight: 0xd8ff9e, under: 0x3a9a3a, side: 0x6a5238, hazard: 0x2f7fff, hazardTop: 0xbfe8ff, zone: 0xffffff, slow: 0xe8cf8a, bounce: 0xffffff), windIn: [1, 2, 3]),
+        World(
+            key: .volcano, name: "Volkan Gezegeni", hazard: "lav",
+            blurb: "Lav gölleri, seni fırlatan gayzerler ve kratere tırmanış.",
+            interior: false, mover: .ball, moverName: "yuvarlanan lav taşı",
+            pool: [.flat, .climb, .stairsUp, .stairsDown, .gap, .moverRun, .islands], signature: [.geyserGap, .geyserGap, .pyramid],
+            flatMix: [(.pit, 2.5), (.block, 1.5)],
+            names: ["Kül Ovası", "Magma Çukuru", "Gayzer Tarlası", "Ateş Dağı"],
+            theme: Theme(skyTop: 0x140404, skyBottom: 0x5a160a, neb1: 0xff5a1f, neb2: 0xffb347, planet: 0xff6a2a, planetShade: 0xb3301a, ring: 0xffc46b, tile: 0x2e1a18, tileDeep: 0x1a0d0c, tileFace: 0x3d2420, edge: 0xff7a2a, edgeLight: 0xffd28a, under: 0xff3d1f, side: 0x5a2a20, hazard: 0xff3d1f, hazardTop: 0xffe066, zone: 0xffb36b)),
+        World(
+            key: .core, name: "Dünyanın Merkezi", hazard: "magma",
+            blurb: "Yerin derinliklerine in: kristallerle zıpla, magma gayzerleriyle çık, vagonlardan kaç.",
+            interior: true, mover: .train, moverName: "maden vagonu",
+            pool: [.flat, .drop, .stairsDown, .spikeRun, .moverRun, .gap, .bounceGap], signature: [.drop, .liftDown, .geyserGap],
+            flatMix: [(.pit, 2), (.block, 1.2), (.bounce, 1)],
+            names: ["Maden Girişi", "Kristal Mağarası", "Magma Nehri", "Çekirdek"],
+            theme: Theme(skyTop: 0x1a0c14, skyBottom: 0x3a1420, neb1: 0xff5a8a, neb2: 0x9f6bff, planet: 0xff8a3d, planetShade: 0xc2452f, ring: 0x000000, tile: 0x3a2430, tileDeep: 0x22141c, tileFace: 0x4a2e3c, edge: 0xc58bff, edgeLight: 0xf0d8ff, under: 0xff5a8a, side: 0x5a3a4a, hazard: 0xff3d1f, hazardTop: 0xffe066, zone: 0xc58bff, bounce: 0xc58bff), startRow: 10),
+    ]
+}

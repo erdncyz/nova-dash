@@ -1,0 +1,99 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+
+    // One open random room per level. Clients claim seats here with a transaction.
+    "match": {
+      "$level": {
+        ".read": "auth != null",
+        ".write": "auth != null && newData.exists()",
+        ".validate": "$level.matches(/^l[0-9]{1,2}$/) && newData.hasChildren(['room', 'startAt', 'n'])",
+        "room": { ".validate": "newData.isString() && newData.val().matches(/^M-[A-Za-z0-9_-]{8,40}$/)" },
+        "startAt": { ".validate": "newData.isNumber() && newData.val() < now + 20000" },
+        "n": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 6" },
+        "$other": { ".validate": false }
+      }
+    },
+
+    // A race: M-… for random matches, F-CODE for friend rooms.
+    "rooms": {
+      "$room": {
+        ".read": "auth != null",
+        // The last one out may delete the room.
+        ".write": "auth != null && data.exists() && !newData.exists() && !data.child('seats').exists()",
+        ".validate": "$room.matches(/^(M-[A-Za-z0-9_-]{8,40}|F-[A-Z0-9]{5})$/)",
+        "meta": {
+          ".write": "auth != null && newData.exists() && newData.child('host').val() === auth.uid && (!data.exists() || data.child('host').val() === auth.uid || data.child('at').val() < now - 3600000)",
+          ".validate": "newData.hasChildren(['host', 'level', 'at'])",
+          "host": { ".validate": "newData.isString()" },
+          "level": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 30" },
+          "at": { ".validate": "newData.isNumber() && newData.val() <= now + 5000" },
+          "$other": { ".validate": false }
+        },
+        "seats": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && (!newData.exists() || !data.parent().parent().child('start').exists())",
+            ".validate": "newData.hasChildren(['name', 'char', 'at'])",
+            "name": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 14" },
+            "char": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 20" },
+            "at": { ".validate": "newData.isNumber()" },
+            "$other": { ".validate": false }
+          }
+        },
+        // Final seat list and start signal, written once by a seated player.
+        "start": {
+          ".write": "auth != null && !data.exists() && newData.exists() && data.parent().child('seats').child(auth.uid).exists()",
+          ".validate": "newData.isString() && newData.val().length < 2000"
+        },
+        // Live positions, overwritten ten times a second by their owner.
+        "state": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && (!newData.exists() || data.parent().parent().child('seats').child(auth.uid).exists())",
+            ".validate": "newData.isString() && newData.val().length < 2000"
+          }
+        },
+        // Power hits and swaps.
+        "fx": {
+          "$id": {
+            ".write": "auth != null && !data.exists() && newData.child('from').val() === auth.uid && data.parent().parent().child('seats').child(auth.uid).exists()",
+            ".validate": "newData.hasChildren(['from', 'm'])",
+            "from": { ".validate": "newData.isString()" },
+            "m": { ".validate": "newData.isString() && newData.val().length < 400" },
+            "$other": { ".validate": false }
+          }
+        },
+        "$other": { ".validate": false }
+      }
+    },
+
+    // Best time per level and player.
+    "top": {
+      "$level": {
+        ".read": "auth != null",
+        ".indexOn": ["ms"],
+        ".validate": "$level.matches(/^l[0-9]{1,2}$/)",
+        "$uid": {
+          ".write": "auth != null && auth.uid === $uid && (!newData.exists() || !data.exists() || newData.child('ms').val() <= data.child('ms').val())",
+          ".validate": "newData.hasChildren(['name', 'char', 'ms', 'at'])",
+          "name": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 14" },
+          "char": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 20" },
+          "ms": { ".validate": "newData.isNumber() && newData.val() > 15000 && newData.val() < 600000" },
+          "at": { ".validate": "newData.val() === now" },
+          "$other": { ".validate": false }
+        }
+      }
+    },
+
+    // Private cloud save.
+    "users": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid",
+        "save": { ".validate": "newData.isString() && newData.val().length < 20000" },
+        "at": { ".validate": "newData.isNumber()" },
+        "$other": { ".validate": false }
+      }
+    }
+  }
+}
