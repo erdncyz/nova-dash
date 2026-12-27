@@ -112,12 +112,12 @@ final class Cloud {
 
     func top(level: Int) async throws -> [TopEntry] {
         _ = try await user()
-        let snap = try await read(root.child("top/l\(level)").queryOrdered(byChild: "ms").queryLimited(toFirst: 10))
+        let snap = try await read(root.child("top/l\(level)").queryOrdered(byChild: "ms").queryLimited(toFirst: 10 + UInt(min(40, SaveStore.shared.blocked.count))))
         let rows = (snap.value as? [String: [String: Any]] ?? [:]).compactMap { id, v -> TopEntry? in
-            guard let name = v["name"] as? String, let ms = v["ms"] as? Int else { return nil }
-            return TopEntry(id: id, name: SaveStore.isAllowed(name) ? name : L("Oyuncu", "Player"), char: v["char"] as? Int ?? 0, ms: ms)
+            guard !SaveStore.shared.isBlocked(id), let name = v["name"] as? String, let ms = v["ms"] as? Int else { return nil }
+            return TopEntry(id: id, name: SaveStore.shared.visibleName(name, id: id), char: v["char"] as? Int ?? 0, ms: ms)
         }
-        return rows.sorted { $0.ms < $1.ms }
+        return Array(rows.sorted { $0.ms < $1.ms }.prefix(10))
     }
 
     /// Removes the save, every leaderboard entry and the account itself.

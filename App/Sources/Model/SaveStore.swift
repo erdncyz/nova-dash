@@ -20,6 +20,8 @@ struct SaveData: Codable, Equatable {
     var sound = true
     var music = true
     var haptics = true
+    /// Optional, because saves from before build 4 don't have it.
+    var blocked: [String: String]?
 }
 
 struct Costume: Identifiable {

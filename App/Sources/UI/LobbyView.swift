@@ -10,6 +10,8 @@ struct LobbyView: View {
     @State private var left: Int?
     @State private var shown = 1
     @State private var done = false
+    @State private var target: OtherPlayer?
+    @State private var notice: String?
 
     private let friend: Bool
 
@@ -33,6 +35,8 @@ struct LobbyView: View {
             .padding(.top, 12.u).padding(.bottom, 8.u)
         }
         .animation(.spring(duration: 0.35, bounce: 0.35), value: visible)
+        .notice($notice)
+        .playerActions($target, notice: $notice)
         .task { match.start(); await run() }
         .onChange(of: phase) { _, p in if p == .background, !done { quit() } }
         .onDisappear { if !done { match.leave() } }
@@ -87,11 +91,15 @@ struct LobbyView: View {
                 VStack(spacing: 3.u) {
                     Text(s.kind == .me ? L("SEN", "YOU") : s.kind == .online ? L("ÇEVRİMİÇİ", "ONLINE") : "BOT").font(.nova(10.5, .black)).kerning(1).foregroundStyle(col)
                     CharacterView(char: s.char, height: 112, helmet: s.kind == .me && store.data.equipped.contains("helmet"), alive: s.kind == .me).frame(height: 104.u, alignment: .bottom)
-                    Text(s.name).font(.nova(14, .black)).foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.6).padding(.top, 5.u)
+                    Text(s.kind == .online ? store.visibleName(s.name, id: s.id) : s.name).font(.nova(14, .black)).foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.6).padding(.top, 5.u)
                     Text(c.skill.name).font(.nova(10.5, .heavy)).foregroundStyle(Color.amber).lineLimit(2).multilineTextAlignment(.center).minimumScaleFactor(0.8).frame(height: 28.u, alignment: .top)
                 }
                 .padding(6.u).transition(.scale(scale: 0.5).combined(with: .opacity))
                 .accessibilityElement(children: .combine)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .overlay(alignment: .topTrailing) {
+                    if s.kind == .online, !store.isBlocked(s.id) { FlagButton(player: .init(id: s.id, name: s.name), target: $target).padding(.top, 18.u) }
+                }
             } else { WaitingDots() }
         }
         .frame(maxWidth: 122.u, maxHeight: 200.u)
@@ -120,7 +128,7 @@ struct LobbyView: View {
         done = true
         if let online = match.handOver() {
             router.go(.race(RaceGame(RaceSetup(level: online.info.level, seats: online.info.seats.enumerated().map { i, s in
-                .init(name: i == online.meIndex ? SaveStore.shared.displayName : match.seats.first { $0.id == s.id }?.name ?? s.name, char: s.char)
+                .init(name: i == online.meIndex ? SaveStore.shared.displayName : s.bot ? s.name : store.visibleName(match.seats.first { $0.id == s.id }?.name ?? s.name, id: s.id), char: s.char)
             }, me: online.meIndex, online: online))))
         } else {
             router.go(.race(RaceGame(RaceSetup(level: match.level, seats: match.seats.map { .init(name: $0.name, char: $0.char) }))))

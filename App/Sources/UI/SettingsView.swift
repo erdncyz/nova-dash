@@ -6,6 +6,7 @@ struct SettingsView: View {
     @State private var store = SaveStore.shared
     @State private var cloud = Cloud.shared
     @State private var asking = false
+    @State private var showBlocked = false
     @State private var busy = false
     @State private var notice: String?
 
@@ -34,6 +35,9 @@ struct SettingsView: View {
                         Link(destination: URL(string: "https://erdncyz.github.io/nova-dash/" + L("privacy.html", "privacy-en.html"))!) {
                             Label(L("Gizlilik politikası", "Privacy policy"), systemImage: "hand.raised.fill").font(.nova(13, .black)).foregroundStyle(Color.cyan).frame(minHeight: 32.u)
                         }
+                        Button { Sound.shared.play(.click); showBlocked = true } label: {
+                            Label(L("Engellenen oyuncular", "Blocked players"), systemImage: "person.fill.xmark").font(.nova(13, .black)).foregroundStyle(Color.cyan).frame(minHeight: 32.u)
+                        }
                     }
                     .padding(18.u).frame(maxWidth: .infinity, alignment: .leading).panel()
                 }
@@ -41,6 +45,7 @@ struct SettingsView: View {
             }
             .padding(.top, 12.u).padding(.horizontal, 4.u)
         }
+        .overlay { if showBlocked { BlockedView { showBlocked = false } } }
         .notice($notice)
         .onChange(of: store.data.music) { Sound.shared.refreshMusic() }
         .alert(L("Tüm verilerin silinsin mi?", "Delete all your data?"), isPresented: $asking) {

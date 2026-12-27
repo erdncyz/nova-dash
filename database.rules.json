@@ -33,7 +33,7 @@
         },
         "seats": {
           "$uid": {
-            ".write": "auth != null && auth.uid === $uid && (!newData.exists() || !data.parent().parent().child('start').exists())",
+            ".write": "auth != null && auth.uid === $uid && (!newData.exists() || (!data.parent().parent().child('start').exists() && !root.child('banned').child(auth.uid).exists()))",
             ".validate": "newData.hasChildren(['name', 'char', 'at'])",
             "name": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 14" },
             "char": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 20" },
@@ -74,11 +74,26 @@
         ".indexOn": ["ms"],
         ".validate": "$level.matches(/^l[0-9]{1,2}$/)",
         "$uid": {
-          ".write": "auth != null && auth.uid === $uid && (!newData.exists() || !data.exists() || newData.child('ms').val() <= data.child('ms').val())",
+          ".write": "auth != null && auth.uid === $uid && (!newData.exists() || (!root.child('banned').child(auth.uid).exists() && (!data.exists() || newData.child('ms').val() <= data.child('ms').val())))",
           ".validate": "newData.hasChildren(['name', 'char', 'ms', 'at'])",
           "name": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 14" },
           "char": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 20" },
           "ms": { ".validate": "newData.isNumber() && newData.val() > 15000 && newData.val() < 600000" },
+          "at": { ".validate": "newData.val() === now" },
+          "$other": { ".validate": false }
+        }
+      }
+    },
+
+    // Reports about players, read only in the Firebase console. To remove a player from online races and
+    // leaderboards, set banned/<uid> to true there and delete their entries under top.
+    "reports": {
+      "$target": {
+        "$uid": {
+          ".write": "auth != null && auth.uid === $uid && $target !== auth.uid && newData.exists()",
+          ".validate": "$target.length <= 128 && newData.hasChildren(['name', 'reason', 'at'])",
+          "name": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 14" },
+          "reason": { ".validate": "newData.val() === 'name' || newData.val() === 'cheating'" },
           "at": { ".validate": "newData.val() === now" },
           "$other": { ".validate": false }
         }

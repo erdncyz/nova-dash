@@ -171,7 +171,7 @@ final class Matchmaker {
         guard let v = s.value as? [String: Any], let name = v["name"] as? String, let char = v["char"] as? Int else { return }
         joined[s.key] = v["at"] as? Double ?? 0
         guard s.key != uid, phase != .starting, seats.count < Self.maxSeats, !seats.contains(where: { $0.id == s.key }) else { return }
-        seats.append(Seat(id: s.key, name: SaveStore.isAllowed(name) ? name : L("Oyuncu", "Player"), char: char, kind: .online))
+        seats.append(Seat(id: s.key, name: SaveStore.shared.visibleName(name, id: s.key), char: char, kind: .online))
         Sound.shared.play(.click)
     }
 
@@ -209,7 +209,7 @@ final class Matchmaker {
         phase = .starting
         let names = Dictionary(uniqueKeysWithValues: seats.map { ($0.id, $0) })
         seats = [seats[0]] + info.seats.filter { $0.id != uid }.map {
-            names[$0.id] ?? Seat(id: $0.id, name: $0.bot ? Roster.at($0.char).name : SaveStore.isAllowed($0.name) ? $0.name : L("Oyuncu", "Player"), char: $0.char, kind: $0.bot ? .bot : .online)
+            names[$0.id] ?? Seat(id: $0.id, name: $0.bot ? Roster.at($0.char).name : SaveStore.shared.visibleName($0.name, id: $0.id), char: $0.char, kind: $0.bot ? .bot : .online)
         }
     }
 

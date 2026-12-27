@@ -171,6 +171,9 @@ private struct LeaderboardView: View {
     var close: () -> Void
     @State private var rows: [TopEntry]?
     @State private var offline = false
+    @State private var store = SaveStore.shared
+    @State private var target: OtherPlayer?
+    @State private var notice: String?
 
     var body: some View {
         Dialog(close: close) {
@@ -184,7 +187,7 @@ private struct LeaderboardView: View {
                 }
                 if offline { Text(L("Çevrimdışı: sadece kendi rekorun görünüyor", "Offline: showing only your own record")).font(.nova(12, .bold)).foregroundStyle(Color.dim) }
                 Group {
-                    if let rows, !rows.isEmpty {
+                    if let rows = rows?.filter({ !store.isBlocked($0.id) }), !rows.isEmpty {
                         ScrollView { VStack(spacing: 4.u) { ForEach(Array(rows.enumerated()), id: \.element.id) { row($0, $1) } } }.scrollBounceBehavior(.basedOnSize)
                     } else if rows != nil { Text(L("Henüz kimse bitirmedi. İlk sen ol!", "Nobody has finished yet. Be the first!")).font(.nova(16)).foregroundStyle(.white) }
                     else { ProgressView().tint(.white).controlSize(.large) }
@@ -193,6 +196,8 @@ private struct LeaderboardView: View {
             }
             .frame(width: 430.u, height: 290.u)
         }
+        .notice($notice)
+        .playerActions($target, notice: $notice)
         .task {
             do { rows = try await Cloud.shared.top(level: def.id) } catch {
                 offline = true
@@ -210,10 +215,11 @@ private struct LeaderboardView: View {
             Text(me ? SaveStore.shared.displayName : r.name).foregroundStyle(me ? Color.ink : .white)
             Spacer()
             Text(raceTime(Double(r.ms) / 1000)).monospacedDigit().foregroundStyle(me ? Color.ink : .white)
+            if me { Color.clear.frame(width: 34.u) } else { FlagButton(player: .init(id: r.id, name: r.name), target: $target) }
         }
         .font(.nova(15)).padding(.horizontal, 10.u).frame(height: 34.u)
         .background(me ? Color.cyan : .ink.opacity(0.6), in: .rect(cornerRadius: 10.u))
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .contain)
     }
 }
 

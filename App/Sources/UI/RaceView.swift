@@ -313,6 +313,9 @@ private struct ResultView: View {
     @Environment(Router.self) private var router
     @State private var shown = false
     @State private var pulse = false
+    @State private var store = SaveStore.shared
+    @State private var target: OtherPlayer?
+    @State private var notice: String?
 
     var body: some View {
         let level = game.setup.level, champion = result.finished && result.place == 0
@@ -345,6 +348,8 @@ private struct ResultView: View {
                 .animation(.spring(duration: 0.4, bounce: 0.2), value: result.lines)
             }
         }
+        .notice($notice)
+        .playerActions($target, notice: $notice)
         .onAppear { shown = true; withAnimation(.easeInOut(duration: 0.4).repeatForever()) { pulse = true } }
         .accessibilityAddTraits(.isModal)
     }
@@ -356,11 +361,19 @@ private struct ResultView: View {
         return L("Sonraki bölüm için ilk 3'e gir.\nTekrar dene!", "Finish in the top 3 for the next level.\nTry again!")
     }
 
+    /// The real player behind a line, if it is someone else.
+    private func other(_ l: RaceGame.Result.Line) -> OtherPlayer? {
+        guard !l.me, let seats = game.setup.online?.info.seats, seats.indices.contains(l.id), !seats[l.id].bot else { return nil }
+        return OtherPlayer(id: seats[l.id].id, name: game.setup.seats[l.id].name)
+    }
+
     private func line(_ i: Int, _ l: RaceGame.Result.Line) -> some View {
-        HStack(spacing: 9.u) {
+        let other = other(l), hidden = other.map { store.isBlocked($0.id) } ?? false
+        return HStack(spacing: 9.u) {
             Text("\(i + 1)").font(.nova(16, .black)).frame(width: 20.u)
             CharacterView(char: l.char, height: 36)
-            Text(l.name).font(.nova(15)).lineLimit(1).minimumScaleFactor(0.7)
+            Text(hidden ? L("Oyuncu", "Player") : l.name).font(.nova(15)).lineLimit(1).minimumScaleFactor(0.7)
+            if let other, !hidden { FlagButton(player: other, target: $target) }
             Spacer()
             Text(l.time.map(raceTime) ?? L("yarışta", "racing")).font(.nova(14, .bold)).monospacedDigit()
             Label("\(l.reward)", systemImage: "sparkle").font(.nova(13)).foregroundStyle(l.me ? Color.ink : .gold).frame(width: 52.u, alignment: .trailing)
@@ -368,7 +381,7 @@ private struct ResultView: View {
         .foregroundStyle(l.me ? Color.ink : .white)
         .padding(.horizontal, 12.u).frame(height: 37.u)
         .background(l.me ? Color.cyan : .panel, in: .rect(cornerRadius: 11.u))
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: other == nil ? .combine : .contain)
     }
 }
 
